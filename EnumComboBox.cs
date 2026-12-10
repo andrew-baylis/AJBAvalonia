@@ -33,8 +33,8 @@ public class EnumComboBox : ComboBox
 
     public EnumComboBox()
     {
-        DisplayMemberBinding = new Binding(nameof(EnumDesc.Description));
-        SelectedValueBinding = new Binding(nameof(EnumDesc.Value));
+        DisplayMemberBinding = new ReflectionBinding(nameof(EnumDesc.Description));
+        SelectedValueBinding = new ReflectionBinding(nameof(EnumDesc.Value));
     }
 
     #region Properties

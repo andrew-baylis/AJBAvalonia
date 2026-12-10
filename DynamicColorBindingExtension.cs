@@ -95,7 +95,7 @@ public class DynamicColorBindingExtension : AvaloniaObject
     public BindingBase ProvideValue(IServiceProvider serviceProvider)
     {
         //return this.ToBinding();
-        return new Binding(nameof(ModifiedColor)) { Source = this };
+        return new ReflectionBinding(nameof(ModifiedColor)) { Source = this };
     }
 
     #endregion

@@ -1,9 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <TargetFrameworks>net9.0;net10.0</TargetFrameworks>
+        <TargetFrameworks>net9.0;net10.0;net11.0</TargetFrameworks>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <Version>3.9.1</Version>
+        <Version>4.0.0</Version>
         <LangVersion>latest</LangVersion>
         <Title>Avalonia Controls - AJB</Title>
         <Description>Some controls for Avalonia: GroupBox, ComboBoxEx, TextBoxEx, RadioGroup, RadioCheckEnumGroup, SideBySideList and DropControl</Description>
@@ -59,9 +59,9 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Avalonia" Version="12.1.0" />
-        <PackageReference Include="Avalonia.Skia" Version="12.1.0" />
-        <PackageReference Include="Xaml.Behaviors.Interactivity" Version="12.0.5" />
+        <PackageReference Include="Avalonia" Version="12.2.1" />
+        <PackageReference Include="Avalonia.Skia" Version="12.2.1" />
+        <PackageReference Include="Xaml.Behaviors.Interactivity" Version="12.2.0" />
     </ItemGroup>
 
     <Target Name="CopyPackage" AfterTargets="Pack">

@@ -186,7 +186,7 @@ public class AnimatedBrushExtension : INotifyPropertyChanged, IDisposable
         InitialiseAnimation();
         UpdateBrush(0);
         Run();
-        return new Binding(nameof(ModifiedBrush)) { Source = this };
+        return new ReflectionBinding(nameof(ModifiedBrush)) { Source = this };
     }
 
     public BindingBase ProvideValue(IServiceProvider serviceProvider)

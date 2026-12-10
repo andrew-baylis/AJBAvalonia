@@ -903,8 +903,8 @@ public class SideBySideListSelect : TemplatedControl
         {
             if (!string.IsNullOrEmpty(_displayMemberPath))
             {
-                LeftListBox.DisplayMemberBinding = new Binding(_displayMemberPath);
-                RightListBox.DisplayMemberBinding = new Binding(_displayMemberPath);
+                LeftListBox.DisplayMemberBinding = new ReflectionBinding(_displayMemberPath);
+                RightListBox.DisplayMemberBinding = new ReflectionBinding(_displayMemberPath);
             }
             else
             {

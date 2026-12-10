@@ -908,7 +908,7 @@ public class CheckComboBoxEx : TemplatedControl
         DoClear();
     }
 
-    private IDataTemplate? GetEffectiveItemTemplate()
+    private IDataTemplate GetEffectiveItemTemplate()
     {
         if (ItemTemplate is { } itemTemplate)
         {
@@ -917,10 +917,10 @@ public class CheckComboBoxEx : TemplatedControl
 
         if (DisplayMemberBinding is { } binding)
         {
-            return new FuncDataTemplate<object?>((_, _) => new TextBlock { [!TextBlock.TextProperty] = binding });
+            return new FuncDataTemplate<object>((_, _) => new TextBlock { [!TextBlock.TextProperty] = binding });
         }
 
-        return new FuncDataTemplate<object?>((_, _) => new TextBlock { [!TextBlock.TextProperty] = new Binding() });
+        return new FuncDataTemplate<object>((_, _) => new TextBlock { [!TextBlock.TextProperty] = new ReflectionBinding()});
     }
 
     private void InternalClearSelectedItems()
@@ -973,23 +973,19 @@ public class CheckComboBoxEx : TemplatedControl
 
     private void MakeAndSetListBoxItemTemplate()
     {
-        _dropListbox?.ItemTemplate = new FuncDataTemplate<CheckComboBoxItem?>((_, _) =>
+        _dropListbox?.ItemTemplate = new FuncDataTemplate<CheckComboBoxItem>((item, _) =>
         {
             var checkBox = new CheckBox
             {
                 VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Stretch
             };
             checkBox[!ToggleButton.IsCheckedProperty] =
-                new Binding(nameof(CheckComboBoxItem.IsSelected)) { Mode = BindingMode.TwoWay };
-            var contentPresenter = new ContentControl
-            {
-                VerticalAlignment = VerticalAlignment.Center,
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                Margin = new Thickness(5, 2)
-            };
-            contentPresenter[!ContentPresenter.ContentProperty] = new Binding(nameof(CheckComboBoxItem.ItemData));
-            contentPresenter.ContentTemplate = GetEffectiveItemTemplate();
-            checkBox.Content = contentPresenter;
+                new ReflectionBinding(nameof(CheckComboBoxItem.IsSelected)) { Mode = BindingMode.TwoWay };
+
+            checkBox.Content = item.ItemData;
+            checkBox.ContentTemplate = GetEffectiveItemTemplate();
+            checkBox.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            checkBox.VerticalContentAlignment = VerticalAlignment.Center;
             return checkBox;
         });
     }

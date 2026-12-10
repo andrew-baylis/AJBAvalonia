@@ -284,7 +284,6 @@ public class ComboBoxEx : ComboBox
         else if (change.Property == ItemsSourceProperty)
         {
             UpdateItemsSource(change.OldValue, change.NewValue);
-            base.OnPropertyChanged(change);
         }
 
         base.OnPropertyChanged(change);
@@ -444,7 +443,10 @@ public class ComboBoxEx : ComboBox
         finally
         {
             EndInit();
-            SelectedValue = obj;
+            if (Items.Count != 0)
+            {
+                SelectedValue = obj;
+            }
         }
     }
 
@@ -462,7 +464,10 @@ public class ComboBoxEx : ComboBox
         finally
         {
             EndInit();
-            SelectedValue = obj;
+            if (Items.Count != 0)
+            {
+                SelectedValue = obj;
+            }
         }
     }
 

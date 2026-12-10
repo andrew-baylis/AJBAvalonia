@@ -96,7 +96,7 @@ public class DynamicBrushBindingExtension : AvaloniaObject
     public BindingBase ProvideValue(IServiceProvider serviceProvider)
     {
         //return this.ToBinding();
-        return new Binding(nameof(ModifiedBrush)) { Source = this };
+        return new ReflectionBinding(nameof(ModifiedBrush)) { Source = this };
     }
 
     #endregion

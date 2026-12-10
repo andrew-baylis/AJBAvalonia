@@ -54,19 +54,19 @@ public class ExpanderEx : Expander
         }
 
         _headerBlock = new TextBlock();
-        var b = new Binding(nameof(HeaderText)) {Source = this};
+        var b = new ReflectionBinding(nameof(HeaderText)) {Source = this};
         _headerBlock.Bind(TextBlock.TextProperty, b);
-        b = new Binding(nameof(HeaderFontSize)) {Source = this};
+        b = new ReflectionBinding(nameof(HeaderFontSize)) {Source = this};
         _headerBlock.Bind(TextBlock.FontSizeProperty, b);
-        b = new Binding(nameof(HeaderFontWeight)) {Source = this};
+        b = new ReflectionBinding(nameof(HeaderFontWeight)) {Source = this};
         _headerBlock.Bind(TextBlock.FontWeightProperty, b);
-        b = new Binding(nameof(HeaderFontStyle)) {Source = this};
+        b = new ReflectionBinding(nameof(HeaderFontStyle)) {Source = this};
         _headerBlock.Bind(TextBlock.FontStyleProperty, b);
-        b = new Binding(nameof(HeaderFontFamily)) {Source = this};
+        b = new ReflectionBinding(nameof(HeaderFontFamily)) {Source = this};
         _headerBlock.Bind(TextBlock.FontFamilyProperty, b);
-        b = new Binding(nameof(Foreground)) {Source = this};
+        b = new ReflectionBinding(nameof(Foreground)) {Source = this};
         _headerBlock.Bind(TextBlock.ForegroundProperty, b);
-        b = new Binding(nameof(HeaderFontStretch)) {Source = this};
+        b = new ReflectionBinding(nameof(HeaderFontStretch)) {Source = this};
         _headerBlock.Bind(TextBlock.FontStretchProperty, b);
     }
 

@@ -311,21 +311,21 @@ public class MultiSelectDisplay : TemplatedControl
             return ItemTemplate;
         }
 
-        return new FuncDataTemplate<object?>((_, _) =>
+        return new FuncDataTemplate<object>((_, _) =>
         {
             var border = new Border {BorderBrush = DisplayItemBorderBrush, Background = DisplayItemBackground, CornerRadius = DisplayItemCornerRadius, Margin = DisplayItemMargin};
             var contentPresenter = new ContentControl
             {
                 VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(5, 2)
             };
-            contentPresenter[!ContentPresenter.ContentProperty] = new Binding();
+            contentPresenter[!ContentPresenter.ContentProperty] = new ReflectionBinding();
             contentPresenter.ContentTemplate = GetEffectiveItemTemplate();
             border.Child = contentPresenter;
             return border;
         });
     }
 
-    private IDataTemplate? GetEffectiveItemTemplate()
+    private IDataTemplate GetEffectiveItemTemplate()
     {
         if (ItemTemplate is { } itemTemplate)
         {
@@ -334,10 +334,10 @@ public class MultiSelectDisplay : TemplatedControl
 
         if (DisplayMemberBinding is { } binding)
         {
-            return new FuncDataTemplate<object?>((_, _) => new TextBlock {[!TextBlock.TextProperty] = binding});
+            return new FuncDataTemplate<object>((_, _) => new TextBlock {[!TextBlock.TextProperty] = binding});
         }
 
-        return new FuncDataTemplate<object?>((_, _) => new TextBlock {[!TextBlock.TextProperty] = new Binding()});
+        return new FuncDataTemplate<object>((_, _) => new TextBlock {[!TextBlock.TextProperty] = new ReflectionBinding()});
     }
 
     private void ItemsSource_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
