@@ -1,6 +1,6 @@
 ﻿// RegExExtensions.cs
-//  Andrew Baylis
-//  Created: 19/01/2026
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
@@ -12,23 +12,34 @@ namespace AJBAvalonia;
 
 public static class RegExExtensions
 {
-    #region Fields
+    #region Static Fields
 
     public static readonly Regex anyCurrency = new(@"^[+-]?\p{Sc}?(\d*(\.\d{0,2})?)$", RegexOptions.Compiled);
     public static readonly Regex anyDouble = new(@"^[+-]?(\d*(\.\d*)?)$", RegexOptions.Compiled);
     public static readonly Regex anyInteger = new(@"^[+-]?\d*$", RegexOptions.Compiled);
-    public static readonly Regex emailRegex = new(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$", RegexOptions.Compiled);
+
+    public static readonly Regex emailRegex = new(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",
+        RegexOptions.Compiled);
+
     public static readonly Regex positiveCurrency = new(@"^\p{Sc}?(\d*(\.\d{0,2})?)$", RegexOptions.Compiled);
     public static readonly Regex positiveDouble = new(@"^(\d*(\.\d*)?)$", RegexOptions.Compiled);
     public static readonly Regex positiveInteger = new(@"^\d*$", RegexOptions.Compiled);
-    public static readonly Regex time12hrClock = new(@"^(?<hour>1[0-2]|0?[0-9])(?::(?<minute>[0-5]?[0-9])?(?::(?<seconds>[0-5]?[0-9])?)?)?\s*(?<ampm>[AaPp][Mm]?)?$$",
-                                                     RegexOptions.Compiled);
-    public static readonly Regex time24hrClock = new(@"^(?<hour>2[0-3]|1[0-2]|0?[0-9])(?::(?<minute>[0-5]?[0-9])?(?::(?<seconds>[0-5]?[0-9])?)?)?$", RegexOptions.Compiled);
-    public static readonly Regex urlRegex = new(@"^(https?:\/\/)?([\w\d\.-]+)\.([\w\.]{2,6})([\/].*)?$", RegexOptions.Compiled);
+
+    public static readonly Regex time12hrClock =
+        new(
+            @"^(?<hour>1[0-2]|0?[0-9])(?::(?<minute>[0-5]?[0-9])?(?::(?<seconds>[0-5]?[0-9])?)?)?\s*(?<ampm>[AaPp][Mm]?)?$$",
+            RegexOptions.Compiled);
+
+    public static readonly Regex time24hrClock =
+        new(@"^(?<hour>2[0-3]|1[0-2]|0?[0-9])(?::(?<minute>[0-5]?[0-9])?(?::(?<seconds>[0-5]?[0-9])?)?)?$",
+            RegexOptions.Compiled);
+
+    public static readonly Regex urlRegex = new(@"^(https?:\/\/)?([\w\d\.-]+)\.([\w\.]{2,6})([\/].*)?$",
+        RegexOptions.Compiled);
 
     #endregion
 
-    #region Static Methods
+    #region Public methods
 
     public static bool MatchAnyCurrency(string input)
     {
@@ -82,11 +93,9 @@ public static class RegExExtensions
 
     #endregion
 
-    #region Nested type: $extension
-
     extension(string text)
     {
-        #region Public Methods
+        #region Public methods
 
         public bool IsValidEmail()
         {
@@ -110,6 +119,4 @@ public static class RegExExtensions
 
         #endregion
     }
-
-    #endregion
 }

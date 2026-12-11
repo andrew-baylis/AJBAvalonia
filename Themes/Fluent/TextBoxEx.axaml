@@ -303,7 +303,8 @@
             </Setter>
         </Style>
 
-        <Style Selector="^.clearButton[AcceptsReturn=False]:focus:not(ab|TextBoxEx:empty) /template/ Button#PART_ClearButton">
+        <Style
+            Selector="^.clearButton[AcceptsReturn=False]:focus:not(ab|TextBoxEx:empty) /template/ Button#PART_ClearButton">
             <Setter Property="IsVisible" Value="True" />
         </Style>
     </ControlTheme>

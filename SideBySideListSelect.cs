@@ -1,13 +1,12 @@
 ﻿// SideBySideListSelect.cs
 // Andrew Baylis
-// Created: 14/07/2026
+// 02 05 2026
 
 #region using
 
 using System.Collections;
 using System.Collections.Specialized;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using AJBAvalonia.DragDropInternal;
@@ -33,7 +32,7 @@ public class FilterItemsEventArgs : EventArgs
         IsSelected = true;
     }
 
-    #region Public properties
+    #region Public Properties
 
     public bool IsSelected { get; set; }
     public object? Item { get; }
@@ -48,7 +47,7 @@ public delegate bool FilterFuncDelegate(object? item);
 /// </summary>
 public class SideBySideListSelect : TemplatedControl
 {
-    #region Static Public
+    #region Static Fields
 
     public static readonly DirectProperty<SideBySideListSelect, bool> AllowCopiesInSelectedProperty =
         AvaloniaProperty.RegisterDirect<SideBySideListSelect, bool>(nameof(AllowCopiesInSelected),
@@ -150,13 +149,7 @@ public class SideBySideListSelect : TemplatedControl
 
     #endregion
 
-    #region Public properties
-
-    public bool AllowCopiesInSelected
-    {
-        get => _allowCopiesInSelected;
-        set => SetAndRaise(AllowCopiesInSelectedProperty, ref _allowCopiesInSelected, value);
-    }
+    #region Public Properties
 
     [AssignBinding]
     [InheritDataTypeFromItems("ItemsSource", AncestorType = typeof(SideBySideListSelect))]
@@ -173,245 +166,6 @@ public class SideBySideListSelect : TemplatedControl
             else if (_displayMemberBinding is CompiledBinding cb)
             {
                 DisplayMemberPath = cb.Path?.ToString();
-            }
-        }
-    }
-
-    /// <summary>
-    ///     Gets or sets the member path to use for item display.
-    /// </summary>
-    public string? DisplayMemberPath
-    {
-        get => _displayMemberPath;
-        set
-        {
-            _displayMemberPath = value;
-            InternalSetDisplayBinding();
-        }
-    }
-
-    /// <summary>
-    ///     Gets classes applied to headers for styling.
-    /// </summary>
-    public Classes HeaderClasses { get; } = [];
-
-    /// <summary>
-    ///     Gets or sets the header font style.
-    /// </summary>
-    public FontStyle HeaderFontStyle
-    {
-        get => GetValue(HeaderFontStyleProperty);
-        set => SetValue(HeaderFontStyleProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the header font weight.
-    /// </summary>
-    public FontWeight HeaderFontWeight
-    {
-        get => GetValue(HeaderFontWeightProperty);
-        set => SetValue(HeaderFontWeightProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the header margin.
-    /// </summary>
-    public Thickness HeaderMargin
-    {
-        get => GetValue(HeaderMarginProperty);
-        set => SetValue(HeaderMarginProperty, value);
-    }
-
-    public bool IsLeftToRight
-    {
-        get => _isLeftToRight;
-        set
-        {
-            if (SetAndRaise(IsLeftToRightProperty, ref _isLeftToRight, value))
-            {
-                if (IsLeftToRight)
-                {
-                    LeftItems.SetFilter(InternalFilterItems);
-                }
-                else
-                {
-                    RightItems.SetFilter(InternalFilterItems);
-                }
-            }
-        }
-    }
-
-    public IEnumerable? ItemsSource
-    {
-        get => _itemsSource;
-        set
-        {
-            if (!ReferenceEquals(_itemsSource, value))
-            {
-                if (_itemsSource is INotifyCollectionChanged col)
-                {
-                    col.CollectionChanged -= ItemsSourceCollectionChanged;
-                }
-
-                SetAndRaise(ItemsSourceProperty, ref _itemsSource, value);
-                ReloadLists();
-                if (_itemsSource is INotifyCollectionChanged col1)
-                {
-                    col1.CollectionChanged += ItemsSourceCollectionChanged;
-                }
-            }
-        }
-    }
-
-    /// <summary>
-    ///     Gets or sets the left list header text.
-    /// </summary>
-    public string? LeftHeaderText
-    {
-        get => GetValue(LeftHeaderTextProperty);
-        set => SetValue(LeftHeaderTextProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the foreground brush for the left list box.
-    /// </summary>
-    public IBrush? LeftListBoxForeground
-    {
-        get => GetValue(LeftListBoxForegroundProperty);
-        set => SetValue(LeftListBoxForegroundProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets a template for the left list items.
-    /// </summary>
-    public IDataTemplate? LeftListTemplate
-    {
-        get => GetValue(LeftListTemplateProperty);
-        set => SetValue(LeftListTemplateProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the background brush for the lists.
-    /// </summary>
-    public IBrush ListBackground
-    {
-        get => GetValue(ListBackgroundProperty);
-        set => SetValue(ListBackgroundProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the border brush for the list boxes.
-    /// </summary>
-    public IBrush? ListBoxBorderBrush
-    {
-        get => GetValue(ListBoxBorderBrushProperty);
-        set => SetValue(ListBoxBorderBrushProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the border thickness for the list boxes.
-    /// </summary>
-    public Thickness ListBoxBorderThickness
-    {
-        get => GetValue(ListBoxBorderThicknessProperty);
-        set => SetValue(ListBoxBorderThicknessProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the selection mode used for the lists.
-    /// </summary>
-    public SelectionMode ListSelectionMode
-    {
-        get => GetValue(ListSelectionModeProperty);
-        set => SetValue(ListSelectionModeProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the comparer used to sort both lists.
-    /// </summary>
-    public IComparer<object>? ListSortComparer
-    {
-        get => LeftItems.SortComparer;
-        set
-        {
-            LeftItems.SortComparer = value;
-            RightItems.SortComparer = value;
-            SortLists();
-        }
-    }
-
-    /// <summary>
-    ///     Gets or sets the key used to sort both lists.
-    /// </summary>
-    public string? ListSortKey
-    {
-        get => LeftItems.SortKey;
-        set
-        {
-            LeftItems.SortKey = value;
-            RightItems.SortKey = value;
-            SortLists();
-        }
-    }
-
-    public bool RefreshFilter
-    {
-        get => _refreshFilter;
-        set
-        {
-            SetAndRaise(RefreshFilterProperty, ref _refreshFilter, value);
-            _refreshFilter = false;
-            LeftItems.RefreshFilter();
-            RightItems.RefreshFilter();
-        }
-    }
-
-    /// <summary>
-    ///     Gets or sets the right list header text.
-    /// </summary>
-    public string? RightHeaderText
-    {
-        get => GetValue(RightHeaderTextProperty);
-        set => SetValue(RightHeaderTextProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the foreground brush for the right list box.
-    /// </summary>
-    public IBrush? RightListBoxForeground
-    {
-        get => GetValue(RightListBoxForegroundProperty);
-        set => SetValue(RightListBoxForegroundProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets a template for the right list items.
-    /// </summary>
-    public IDataTemplate? RightListTemplate
-    {
-        get => GetValue(RightListTemplateProperty);
-        set => SetValue(RightListTemplateProperty, value);
-    }
-
-    public IEnumerable? SelectedItems
-    {
-        get => _selectedItems;
-        set
-        {
-            if (!ReferenceEquals(_selectedItems, value))
-            {
-                if (_selectedItems is INotifyCollectionChanged col)
-                {
-                    col.CollectionChanged -= SelectedItemsCollectionChanged;
-                }
-
-                SetAndRaise(SelectedItemsProperty, ref _selectedItems, value);
-
-                ReloadLists();
-                if (_selectedItems is INotifyCollectionChanged col1)
-                {
-                    col1.CollectionChanged += SelectedItemsCollectionChanged;
-                }
             }
         }
     }
@@ -441,9 +195,254 @@ public class SideBySideListSelect : TemplatedControl
         }
     }
 
+    /// <summary>
+    ///     Gets classes applied to headers for styling.
+    /// </summary>
+    public Classes HeaderClasses { get; } = [];
+
+    /// <summary>
+    ///     Gets or sets the header font style.
+    /// </summary>
+    public FontStyle HeaderFontStyle
+    {
+        get => GetValue(HeaderFontStyleProperty);
+        set => SetValue(HeaderFontStyleProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the header font weight.
+    /// </summary>
+    public FontWeight HeaderFontWeight
+    {
+        get => GetValue(HeaderFontWeightProperty);
+        set => SetValue(HeaderFontWeightProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the background brush for the lists.
+    /// </summary>
+    public IBrush ListBackground
+    {
+        get => GetValue(ListBackgroundProperty);
+        set => SetValue(ListBackgroundProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the foreground brush for the left list box.
+    /// </summary>
+    public IBrush? LeftListBoxForeground
+    {
+        get => GetValue(LeftListBoxForegroundProperty);
+        set => SetValue(LeftListBoxForegroundProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the border brush for the list boxes.
+    /// </summary>
+    public IBrush? ListBoxBorderBrush
+    {
+        get => GetValue(ListBoxBorderBrushProperty);
+        set => SetValue(ListBoxBorderBrushProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the foreground brush for the right list box.
+    /// </summary>
+    public IBrush? RightListBoxForeground
+    {
+        get => GetValue(RightListBoxForegroundProperty);
+        set => SetValue(RightListBoxForegroundProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the comparer used to sort both lists.
+    /// </summary>
+    public IComparer<object>? ListSortComparer
+    {
+        get => LeftItems.SortComparer;
+        set
+        {
+            LeftItems.SortComparer = value;
+            RightItems.SortComparer = value;
+            SortLists();
+        }
+    }
+
+    /// <summary>
+    ///     Gets or sets a template for the left list items.
+    /// </summary>
+    public IDataTemplate? LeftListTemplate
+    {
+        get => GetValue(LeftListTemplateProperty);
+        set => SetValue(LeftListTemplateProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets a template for the right list items.
+    /// </summary>
+    public IDataTemplate? RightListTemplate
+    {
+        get => GetValue(RightListTemplateProperty);
+        set => SetValue(RightListTemplateProperty, value);
+    }
+
+    public IEnumerable? ItemsSource
+    {
+        get => _itemsSource;
+        set
+        {
+            if (!ReferenceEquals(_itemsSource, value))
+            {
+                if (_itemsSource is INotifyCollectionChanged col)
+                {
+                    col.CollectionChanged -= ItemsSourceCollectionChanged;
+                }
+
+                SetAndRaise(ItemsSourceProperty, ref _itemsSource, value);
+                ReloadLists();
+                if (_itemsSource is INotifyCollectionChanged col1)
+                {
+                    col1.CollectionChanged += ItemsSourceCollectionChanged;
+                }
+            }
+        }
+    }
+
+    public IEnumerable? SelectedItems
+    {
+        get => _selectedItems;
+        set
+        {
+            if (!ReferenceEquals(_selectedItems, value))
+            {
+                if (_selectedItems is INotifyCollectionChanged col)
+                {
+                    col.CollectionChanged -= SelectedItemsCollectionChanged;
+                }
+
+                SetAndRaise(SelectedItemsProperty, ref _selectedItems, value);
+
+                ReloadLists();
+                if (_selectedItems is INotifyCollectionChanged col1)
+                {
+                    col1.CollectionChanged += SelectedItemsCollectionChanged;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Gets or sets the selection mode used for the lists.
+    /// </summary>
+    public SelectionMode ListSelectionMode
+    {
+        get => GetValue(ListSelectionModeProperty);
+        set => SetValue(ListSelectionModeProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the header margin.
+    /// </summary>
+    public Thickness HeaderMargin
+    {
+        get => GetValue(HeaderMarginProperty);
+        set => SetValue(HeaderMarginProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the border thickness for the list boxes.
+    /// </summary>
+    public Thickness ListBoxBorderThickness
+    {
+        get => GetValue(ListBoxBorderThicknessProperty);
+        set => SetValue(ListBoxBorderThicknessProperty, value);
+    }
+
+    public bool AllowCopiesInSelected
+    {
+        get => _allowCopiesInSelected;
+        set => SetAndRaise(AllowCopiesInSelectedProperty, ref _allowCopiesInSelected, value);
+    }
+
+    public bool IsLeftToRight
+    {
+        get => _isLeftToRight;
+        set
+        {
+            if (SetAndRaise(IsLeftToRightProperty, ref _isLeftToRight, value))
+            {
+                if (IsLeftToRight)
+                {
+                    LeftItems.SetFilter(InternalFilterItems);
+                }
+                else
+                {
+                    RightItems.SetFilter(InternalFilterItems);
+                }
+            }
+        }
+    }
+
+    public bool RefreshFilter
+    {
+        get => _refreshFilter;
+        set
+        {
+            SetAndRaise(RefreshFilterProperty, ref _refreshFilter, value);
+            _refreshFilter = false;
+            LeftItems.RefreshFilter();
+            RightItems.RefreshFilter();
+        }
+    }
+
+    /// <summary>
+    ///     Gets or sets the member path to use for item display.
+    /// </summary>
+    public string? DisplayMemberPath
+    {
+        get => _displayMemberPath;
+        set
+        {
+            _displayMemberPath = value;
+            InternalSetDisplayBinding();
+        }
+    }
+
+    /// <summary>
+    ///     Gets or sets the left list header text.
+    /// </summary>
+    public string? LeftHeaderText
+    {
+        get => GetValue(LeftHeaderTextProperty);
+        set => SetValue(LeftHeaderTextProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the key used to sort both lists.
+    /// </summary>
+    public string? ListSortKey
+    {
+        get => LeftItems.SortKey;
+        set
+        {
+            LeftItems.SortKey = value;
+            RightItems.SortKey = value;
+            SortLists();
+        }
+    }
+
+    /// <summary>
+    ///     Gets or sets the right list header text.
+    /// </summary>
+    public string? RightHeaderText
+    {
+        get => GetValue(RightHeaderTextProperty);
+        set => SetValue(RightHeaderTextProperty, value);
+    }
+
     #endregion
 
-    #region Protected properties
+    #region Protected Properties
 
     protected ListBox? LeftListBox { get; private set; }
 
@@ -451,7 +450,7 @@ public class SideBySideListSelect : TemplatedControl
 
     #endregion
 
-    #region Internal properties
+    #region Internal Properties
 
     /// <summary>
     ///     Gets the collection of left items.
@@ -474,89 +473,9 @@ public class SideBySideListSelect : TemplatedControl
     /// </summary>
     public event CollectionChangeEventHandler? SelectedCollectionChanged;
 
-    private void ItemsSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        ReloadItemsSourceList();
-    }
-
-    private void LeftListOnDoubleTapped(object? sender, TappedEventArgs e)
-    {
-        if (LeftListBox?.SelectedItems?.Count > 0)
-        {
-            AddLeftToRightExecute();
-        }
-    }
-
-    private void LeftListOnSelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        CheckCanAddLeftRight();
-    }
-
-    private void ListBoxOnOnDragOver(object? sender, DragDropArgs e)
-    {
-        if (sender is ListBox && !ReferenceEquals(e.SourceItem, e.TargetItem))
-        {
-            e.DragEffects = AllowCopiesInSelected ? DragDropEffects.Copy : DragDropEffects.Move;
-            e.Handled = true;
-            return;
-        }
-
-        e.DragEffects = DragDropEffects.None;
-        e.Handled = true;
-    }
-
-    private void ListBoxOnOnDrop(object? sender, DragDropArgs e)
-    {
-        if (ReferenceEquals(e.SourceItem, e.TargetItem))
-        {
-            return;
-        }
-
-        if (ReferenceEquals(e.TargetItem, LeftListBox))
-        {
-            AddRightToLeftExecute();
-        }
-        else if (ReferenceEquals(e.TargetItem, RightListBox))
-        {
-            AddLeftToRightExecute();
-        }
-
-        e.Handled = true;
-    }
-
-    private void RightListOnDoubleTapped(object? sender, TappedEventArgs e)
-    {
-        if (RightListBox?.SelectedItems?.Count > 0)
-        {
-            AddRightToLeftExecute();
-        }
-    }
-
-    private void RightListOnSelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        CheckCanAddRightLeft();
-    }
-
-    private void SelectedItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (!_inSelectedItemsChange)
-        {
-            _inSelectedItemsChange = true;
-            try
-            {
-                // Handle the collection change event
-                ReloadSelectedItemsList();
-            }
-            finally
-            {
-                _inSelectedItemsChange = false;
-            }
-        }
-    }
-
     #endregion
 
-    #region Public Methods
+    #region Public methods
 
     /// <summary>
     ///     Gets the selected items cast to the requested type.
@@ -596,7 +515,7 @@ public class SideBySideListSelect : TemplatedControl
 
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     protected void AddLeftToRightExecute()
     {
@@ -761,7 +680,7 @@ public class SideBySideListSelect : TemplatedControl
 
     #endregion
 
-    #region Internal Methods
+    #region Internal methods
 
     internal void AddAllLeftToRightExecute()
     {
@@ -830,7 +749,7 @@ public class SideBySideListSelect : TemplatedControl
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private MinimalDragDrop AttachDragDrop(ListBox box)
     {
@@ -922,6 +841,56 @@ public class SideBySideListSelect : TemplatedControl
         }
     }
 
+    private void ItemsSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        ReloadItemsSourceList();
+    }
+
+    private void LeftListOnDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (LeftListBox?.SelectedItems?.Count > 0)
+        {
+            AddLeftToRightExecute();
+        }
+    }
+
+    private void LeftListOnSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        CheckCanAddLeftRight();
+    }
+
+    private void ListBoxOnOnDragOver(object? sender, DragDropArgs e)
+    {
+        if (sender is ListBox && !ReferenceEquals(e.SourceItem, e.TargetItem))
+        {
+            e.DragEffects = AllowCopiesInSelected ? DragDropEffects.Copy : DragDropEffects.Move;
+            e.Handled = true;
+            return;
+        }
+
+        e.DragEffects = DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void ListBoxOnOnDrop(object? sender, DragDropArgs e)
+    {
+        if (ReferenceEquals(e.SourceItem, e.TargetItem))
+        {
+            return;
+        }
+
+        if (ReferenceEquals(e.TargetItem, LeftListBox))
+        {
+            AddRightToLeftExecute();
+        }
+        else if (ReferenceEquals(e.TargetItem, RightListBox))
+        {
+            AddLeftToRightExecute();
+        }
+
+        e.Handled = true;
+    }
+
     private void ReloadItemsSourceList()
     {
         if (IsLeftToRight)
@@ -1002,6 +971,36 @@ public class SideBySideListSelect : TemplatedControl
         CheckCanAddRightLeft();
     }
 
+    private void RightListOnDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (RightListBox?.SelectedItems?.Count > 0)
+        {
+            AddRightToLeftExecute();
+        }
+    }
+
+    private void RightListOnSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        CheckCanAddRightLeft();
+    }
+
+    private void SelectedItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (!_inSelectedItemsChange)
+        {
+            _inSelectedItemsChange = true;
+            try
+            {
+                // Handle the collection change event
+                ReloadSelectedItemsList();
+            }
+            finally
+            {
+                _inSelectedItemsChange = false;
+            }
+        }
+    }
+
     private void SortLeftList()
     {
         LeftItems.Sort();
@@ -1059,8 +1058,8 @@ public class SideBySideListSelect : TemplatedControl
     /// <summary>
     ///     A collection that supports sorting, bulk operations and notifies of changes.
     /// </summary>
-    internal class FilteredObservableCollection<T> : IList, IList<T>, IEnumerable<T>, IEnumerable,
-        IReadOnlyList<T>, INotifyCollectionChanged, INotifyPropertyChanged
+    internal class FilteredObservableCollection<T> : IList, IList<T>, IEnumerable<T>, IEnumerable, IReadOnlyList<T>,
+        INotifyCollectionChanged, INotifyPropertyChanged
     {
         #region Private fields
 
@@ -1101,9 +1100,7 @@ public class SideBySideListSelect : TemplatedControl
             _filteredList = new List<T>(capacity);
         }
 
-        #region Public properties
-
-        public int Count => Filter == null ? _sourceList.Count : _filteredList.Count;
+        #region Public Properties
 
         public FilterFuncDelegate? Filter
         {
@@ -1117,11 +1114,18 @@ public class SideBySideListSelect : TemplatedControl
             }
         }
 
-        public bool IsFixedSize => false;
-
-        public bool IsReadOnly => false;
-
-        public bool IsSynchronized => false;
+        public IComparer<T>? SortComparer
+        {
+            get => _sortComparer;
+            set
+            {
+                _sortProp = null;
+                _sortKey = null;
+                _sortComparer = value;
+                Sort();
+                OnPropertyChanged();
+            }
+        }
 
         public T this[int index]
         {
@@ -1145,18 +1149,15 @@ public class SideBySideListSelect : TemplatedControl
             }
         }
 
-        public IComparer<T>? SortComparer
-        {
-            get => _sortComparer;
-            set
-            {
-                _sortProp = null;
-                _sortKey = null;
-                _sortComparer = value;
-                Sort();
-                OnPropertyChanged();
-            }
-        }
+        public bool IsFixedSize => false;
+
+        public bool IsReadOnly => false;
+
+        public bool IsSynchronized => false;
+
+        public int Count => Filter == null ? _sourceList.Count : _filteredList.Count;
+
+        public object SyncRoot { get; } = new();
 
         public string? SortKey
         {
@@ -1171,17 +1172,15 @@ public class SideBySideListSelect : TemplatedControl
             }
         }
 
-        public object SyncRoot { get; } = new();
-
         #endregion
 
-        #region Private properties
+        #region Private Properties
+
+        bool ICollection<T>.IsReadOnly => false;
 
         int ICollection.Count => Filter == null ? _sourceList.Count : _filteredList.Count;
 
         int IReadOnlyCollection<T>.Count => Filter == null ? _sourceList.Count : _filteredList.Count;
-
-        bool ICollection<T>.IsReadOnly => false;
 
         object? IList.this[int index]
         {
@@ -1205,7 +1204,7 @@ public class SideBySideListSelect : TemplatedControl
 
         #endregion
 
-        #region Public Methods
+        #region Public methods
 
         public void AddRange(IEnumerable<T> items)
         {
@@ -1327,7 +1326,7 @@ public class SideBySideListSelect : TemplatedControl
 
         #endregion
 
-        #region Private Methods
+        #region Private methods
 
         private bool CheckFilter(T item)
         {
@@ -1446,7 +1445,7 @@ public class SideBySideListSelect : TemplatedControl
 
         #endregion
 
-        #region Implementing ICollection
+        #region ICollection interface
 
         public void CopyTo(Array array, int index)
         {
@@ -1465,7 +1464,7 @@ public class SideBySideListSelect : TemplatedControl
 
         #endregion
 
-        #region Implementing ICollection<T>
+        #region ICollection<T> interface
 
         public void Add(T item)
         {
@@ -1501,7 +1500,7 @@ public class SideBySideListSelect : TemplatedControl
 
         #endregion
 
-        #region Implementing IEnumerable
+        #region IEnumerable interface
 
         IEnumerator IEnumerable.GetEnumerator()
         {
@@ -1510,7 +1509,7 @@ public class SideBySideListSelect : TemplatedControl
 
         #endregion
 
-        #region Implementing IEnumerable<T>
+        #region IEnumerable<T> interface
 
         public IEnumerator<T> GetEnumerator()
         {
@@ -1519,7 +1518,7 @@ public class SideBySideListSelect : TemplatedControl
 
         #endregion
 
-        #region Implementing IList
+        #region IList interface
 
         public int Add(object? value)
         {
@@ -1581,7 +1580,7 @@ public class SideBySideListSelect : TemplatedControl
 
         #endregion
 
-        #region Implementing IList<T>
+        #region IList<T> interface
 
         public int IndexOf(T item)
         {

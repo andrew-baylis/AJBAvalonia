@@ -1,16 +1,16 @@
 ﻿// EnumComboBox.cs
-//  Andrew Baylis
-//  Created: 24/07/2025
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
+using System.ComponentModel;
 using AJBAvalonia.Markup;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using System.ComponentModel;
 
 #endregion
 
@@ -18,13 +18,14 @@ namespace AJBAvalonia;
 
 public class EnumComboBox : ComboBox
 {
-    #region Avalonia Properties
+    #region Static Fields
 
-    public static readonly StyledProperty<IEnumerable<Enum>?> LimitedToSelectProperty = AvaloniaProperty.Register<EnumComboBox, IEnumerable<Enum>?>(nameof(LimitedToSelect));
+    public static readonly StyledProperty<IEnumerable<Enum>?> LimitedToSelectProperty =
+        AvaloniaProperty.Register<EnumComboBox, IEnumerable<Enum>?>(nameof(LimitedToSelect));
 
     #endregion
 
-    #region Fields
+    #region Private fields
 
     private Type? _enumType;
     private IPointer? _pointer;
@@ -37,7 +38,13 @@ public class EnumComboBox : ComboBox
         SelectedValueBinding = new ReflectionBinding(nameof(EnumDesc.Value));
     }
 
-    #region Properties
+    #region Public Properties
+
+    public IEnumerable<Enum>? LimitedToSelect
+    {
+        get => GetValue(LimitedToSelectProperty);
+        set => SetValue(LimitedToSelectProperty, value);
+    }
 
     public Type? EnumType
     {
@@ -61,17 +68,15 @@ public class EnumComboBox : ComboBox
         }
     }
 
-    public IEnumerable<Enum>? LimitedToSelect
-    {
-        get => GetValue(LimitedToSelectProperty);
-        set => SetValue(LimitedToSelectProperty, value);
-    }
+    #endregion
+
+    #region Protected Properties
 
     protected override Type StyleKeyOverride => typeof(ComboBox);
 
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     protected override void OnLoaded(RoutedEventArgs e)
     {
@@ -101,7 +106,7 @@ public class EnumComboBox : ComboBox
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private static string GetEnumDescription(object enumerationValue)
     {
@@ -137,12 +142,16 @@ public class EnumComboBox : ComboBox
         var enumDescArray = new List<EnumDesc>();
         if (LimitedToSelect != null)
         {
-            enumDescArray.AddRange(from item in LimitedToSelect let desc = GetEnumDescription(item) select new EnumDesc(item, desc));
+            enumDescArray.AddRange(from item in LimitedToSelect
+                let desc = GetEnumDescription(item)
+                select new EnumDesc(item, desc));
         }
         else if (_enumType != null)
         {
             var enumValues = Enum.GetValues(_enumType);
-            enumDescArray.AddRange(from Enum e in enumValues let desc = GetEnumDescription(e) select new EnumDesc(e, desc));
+            enumDescArray.AddRange(from Enum e in enumValues
+                let desc = GetEnumDescription(e)
+                select new EnumDesc(e, desc));
         }
 
         return [.. enumDescArray];

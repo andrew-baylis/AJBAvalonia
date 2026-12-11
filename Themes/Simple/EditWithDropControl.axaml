@@ -3,7 +3,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="https://github.com/ajbavalonia">
     <!--  Add Resources Here  -->
-    <ControlTheme x:Key="{x:Type controls:EditWithDropControlBase}" TargetType="{x:Type controls:EditWithDropControlBase}">
+    <ControlTheme x:Key="{x:Type controls:EditWithDropControlBase}"
+                  TargetType="{x:Type controls:EditWithDropControlBase}">
         <!--  Set Defaults  -->
         <Setter Property="Template">
             <ControlTemplate>

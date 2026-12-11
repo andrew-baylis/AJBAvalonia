@@ -1,26 +1,24 @@
 ﻿// AvaloniaBindingInspector.cs
 // Andrew Baylis
-// Created: 29/06/2026
+// 29 06 2026
 
 using Avalonia;
 
 namespace AJBAvalonia;
+
 /// <summary>
-/// type must descend form AvaloniaObject for these helpers to work.
+///     type must descend form AvaloniaObject for these helpers to work.
 /// </summary>
 public static class AvaloniaBindingInspector
 {
-    #region Public Methods
+    #region Public methods
 
     /// <summary>
     ///     Returns all direct Avalonia properties (CLR-backed properties).
     /// </summary>
     public static IReadOnlyList<AvaloniaProperty> GetBindableDirectProperties(Type type)
     {
-        return AvaloniaPropertyRegistry.Instance
-            .GetRegistered(type)
-            .Where(p => p.IsDirect)
-            .ToList();
+        return AvaloniaPropertyRegistry.Instance.GetRegistered(type).Where(p => p.IsDirect).ToList();
     }
 
     /// <summary>
@@ -29,9 +27,7 @@ public static class AvaloniaBindingInspector
     /// </summary>
     public static IReadOnlyList<AvaloniaProperty> GetBindableProperties(Type type)
     {
-        return AvaloniaPropertyRegistry.Instance
-            .GetRegistered(type)
-            .ToList();
+        return AvaloniaPropertyRegistry.Instance.GetRegistered(type).ToList();
     }
 
     /// <summary>
@@ -40,10 +36,7 @@ public static class AvaloniaBindingInspector
     /// </summary>
     public static IReadOnlyList<AvaloniaProperty> GetBindableStyledProperties(Type type)
     {
-        return AvaloniaPropertyRegistry.Instance
-            .GetRegistered(type)
-            .Where(p => !p.IsDirect)
-            .ToList();
+        return AvaloniaPropertyRegistry.Instance.GetRegistered(type).Where(p => !p.IsDirect).ToList();
     }
 
     #endregion

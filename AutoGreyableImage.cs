@@ -1,6 +1,6 @@
 ﻿// AutoGreyableImage.cs
-//  Andrew Baylis
-//  Created: 20/01/2024
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
@@ -21,14 +21,16 @@ namespace AJBAvalonia;
 
 public class AutoGreyableImage : Control
 {
-    #region Avalonia Properties
+    #region Static Fields
 
-    public static readonly StyledProperty<double> GreyOpacityProperty = AvaloniaProperty.Register<AutoGreyableImage, double>(nameof(GreyOpacity), 1.0f);
+    public static readonly StyledProperty<double> GreyOpacityProperty =
+        AvaloniaProperty.Register<AutoGreyableImage, double>(nameof(GreyOpacity), 1.0f);
 
     /// <summary>
     ///     Defines the <see cref="Source" /> property.
     /// </summary>
-    public static readonly StyledProperty<IImage?> SourceProperty = AvaloniaProperty.Register<AutoGreyableImage, IImage?>(nameof(Source));
+    public static readonly StyledProperty<IImage?> SourceProperty =
+        AvaloniaProperty.Register<AutoGreyableImage, IImage?>(nameof(Source));
 
     /// <summary>
     ///     Defines the <see cref="StretchDirection" /> property.
@@ -39,11 +41,12 @@ public class AutoGreyableImage : Control
     /// <summary>
     ///     Defines the <see cref="Stretch" /> property.
     /// </summary>
-    public static readonly StyledProperty<Stretch> StretchProperty = AvaloniaProperty.Register<AutoGreyableImage, Stretch>(nameof(Stretch), Stretch.Uniform);
+    public static readonly StyledProperty<Stretch> StretchProperty =
+        AvaloniaProperty.Register<AutoGreyableImage, Stretch>(nameof(Stretch), Stretch.Uniform);
 
     #endregion
 
-    #region Fields
+    #region Private fields
 
     private readonly float[] _greyScale =
     [
@@ -75,9 +78,11 @@ public class AutoGreyableImage : Control
 
     static AutoGreyableImage()
     {
-        AffectsRender<Image>(SourceProperty, StretchProperty, StretchDirectionProperty, IsEnabledProperty, IsEffectivelyEnabledProperty);
+        AffectsRender<Image>(SourceProperty, StretchProperty, StretchDirectionProperty, IsEnabledProperty,
+            IsEffectivelyEnabledProperty);
         AffectsMeasure<Image>(SourceProperty, StretchProperty, StretchDirectionProperty);
-        AutomationProperties.ControlTypeOverrideProperty.OverrideDefaultValue<AutoGreyableImage>(AutomationControlType.Image);
+        AutomationProperties.ControlTypeOverrideProperty.OverrideDefaultValue<AutoGreyableImage>(AutomationControlType
+            .Image);
     }
 
     public AutoGreyableImage()
@@ -85,13 +90,7 @@ public class AutoGreyableImage : Control
         Loaded += AutoGreyableImage_Loaded;
     }
 
-    #region Properties
-
-    public double GreyOpacity
-    {
-        get => GetValue(GreyOpacityProperty);
-        set => SetValue(GreyOpacityProperty, value);
-    }
+    #region Public Properties
 
     /// <summary>
     ///     Gets or sets the image that will be displayed.
@@ -121,12 +120,22 @@ public class AutoGreyableImage : Control
         set => SetValue(StretchDirectionProperty, value);
     }
 
+    public double GreyOpacity
+    {
+        get => GetValue(GreyOpacityProperty);
+        set => SetValue(GreyOpacityProperty, value);
+    }
+
+    #endregion
+
+    #region Protected Properties
+
     /// <inheritdoc />
     protected override bool BypassFlowDirectionPolicies => true;
 
     #endregion
 
-    #region Public Methods
+    #region Public methods
 
     /// <summary>
     ///     Renders the control.
@@ -152,7 +161,7 @@ public class AutoGreyableImage : Control
 
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     /// <inheritdoc />
     protected override Size ArrangeOverride(Size finalSize)
@@ -247,7 +256,7 @@ public class AutoGreyableImage : Control
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private void AutoGreyableImage_Loaded(object? sender, RoutedEventArgs e)
     {

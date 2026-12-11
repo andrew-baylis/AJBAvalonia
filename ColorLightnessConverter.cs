@@ -1,6 +1,6 @@
 ﻿// ColorLightnessConverter.cs
 // Andrew Baylis
-//  Created: 20/01/2024
+// 02 05 2026
 
 #region using
 
@@ -14,17 +14,18 @@ using Avalonia.Media.Immutable;
 namespace AJBAvalonia;
 
 /// <summary>
-/// create a resource with this as the converter - either set the Ratio here or in the ConverterParameter in the binding
+///     create a resource with this as the converter - either set the Ratio here or in the ConverterParameter in the
+///     binding
 /// </summary>
 public class ColorLightnessConverter : IValueConverter
 {
-    #region Properties
+    #region Public Properties
 
     public double Ratio { get; set; } = 1d;
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private Color MakeNewColor(Color source)
     {
@@ -36,7 +37,7 @@ public class ColorLightnessConverter : IValueConverter
 
     #endregion
 
-    #region IValueConverter Members
+    #region IValueConverter interface
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {

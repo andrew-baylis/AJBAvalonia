@@ -1,6 +1,6 @@
 ﻿// EnumToDescriptionConverter.cs
-//  Andrew Baylis
-//  Created: 23/08/2025
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
@@ -14,7 +14,7 @@ namespace AJBAvalonia;
 
 public class EnumToDescriptionConverter : IValueConverter
 {
-    #region Private Methods
+    #region Private methods
 
     private string GetEnumDescription(object enumerationValue)
     {
@@ -36,7 +36,7 @@ public class EnumToDescriptionConverter : IValueConverter
 
                 if (attrs.Length > 0)
                 {
-                    return ((DescriptionAttribute) attrs[0]).Description;
+                    return ((DescriptionAttribute)attrs[0]).Description;
                 }
             }
         }
@@ -47,7 +47,7 @@ public class EnumToDescriptionConverter : IValueConverter
 
     #endregion
 
-    #region IValueConverter Members
+    #region IValueConverter interface
 
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {

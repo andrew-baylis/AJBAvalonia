@@ -1,26 +1,29 @@
 ﻿// WindowIconToImageSourceConverter.cs
-//  Andrew Baylis
-//  Created: 06/02/2026
+// Andrew Baylis
+// 02 05 2026
 
+using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
-using System.Globalization;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 
 namespace AJBAvalonia.Converters;
 
 public class WindowIconToImageSourceConverter : IValueConverter
 {
+    #region IValueConverter interface
+
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is WindowIcon windowIcon && targetType.IsAssignableFrom(typeof(Avalonia.Media.IImage)))
+        if (value is WindowIcon windowIcon && targetType.IsAssignableFrom(typeof(IImage)))
         {
             using var stream = new MemoryStream();
             windowIcon.Save(stream);
             stream.Position = 0;
-            return new Avalonia.Media.Imaging.Bitmap(stream);
+            return new Bitmap(stream);
         }
-        
+
         if (value is IImage image)
         {
             return image;
@@ -33,4 +36,6 @@ public class WindowIconToImageSourceConverter : IValueConverter
     {
         throw new NotImplementedException();
     }
+
+    #endregion
 }

@@ -1,14 +1,16 @@
 ﻿// NotNullToBoolConverter.cs
-//  Andrew Baylis
-//  Created: 06/02/2026
+// Andrew Baylis
+// 02 05 2026
 
 using System.Globalization;
 using Avalonia.Data.Converters;
 
 namespace AJBAvalonia.Converters;
 
-public class NotNullToBoolConverter:IValueConverter
+public class NotNullToBoolConverter : IValueConverter
 {
+    #region IValueConverter interface
+
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         return value != null;
@@ -18,4 +20,6 @@ public class NotNullToBoolConverter:IValueConverter
     {
         throw new NotImplementedException();
     }
+
+    #endregion
 }

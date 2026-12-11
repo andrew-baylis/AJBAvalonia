@@ -26,9 +26,9 @@
                     CornerRadius="{TemplateBinding CornerRadius}">
                     <DockPanel LastChildFill="True">
                         <Button x:Name="dropButton"
-                            Padding="4"
-                            Background="Transparent"
-                            DockPanel.Dock="Right">
+                                Padding="4"
+                                Background="Transparent"
+                                DockPanel.Dock="Right">
                             <ab:AutoGreyableImage
                                 Width="22"
                                 Height="22"

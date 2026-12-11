@@ -1,11 +1,15 @@
 ﻿// ComboBoxEx.cs
-//  Andrew Baylis
-//  Created: 20/01/2024
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
@@ -13,9 +17,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
-using System.Collections.Specialized;
-using System.ComponentModel;
-using System.Reflection;
 
 #endregion
 
@@ -24,55 +25,44 @@ namespace AJBAvalonia;
 /// <summary>
 ///     Extended ComboBox with additional features such as clear button and customizable glyph.
 /// </summary>
- [Avalonia.Controls.Metadata.PseudoClasses(new string[] {":standard", ":displayOnly" })]
+[PseudoClasses(":standard", ":displayOnly")]
 public class ComboBoxEx : ComboBox
 {
-    #region Avalonia Properties
+    #region Static Fields
 
     public static readonly StyledProperty<IBrush?> ClearButtonBackgroundProperty =
         AvaloniaProperty.Register<ComboBoxEx, IBrush?>(nameof(ClearButtonBackground), Brushes.Transparent);
 
+    public static readonly DirectProperty<ComboBoxEx, bool> DisplayOnlyProperty =
+        AvaloniaProperty.RegisterDirect<ComboBoxEx, bool>(nameof(DisplayOnly), o => o.DisplayOnly,
+            (o, v) => o.DisplayOnly = v);
+
     public static readonly DirectProperty<ComboBoxEx, Geometry?> DropGlyphPathProperty =
-        AvaloniaProperty.RegisterDirect<ComboBoxEx, Geometry?>(nameof(DropGlyphPath), o => o.DropGlyphPath, (o, v) => o.DropGlyphPath = v);
+        AvaloniaProperty.RegisterDirect<ComboBoxEx, Geometry?>(nameof(DropGlyphPath), o => o.DropGlyphPath,
+            (o, v) => o.DropGlyphPath = v);
 
     public static readonly DirectProperty<ComboBoxEx, double?> DropGlyphSizeProperty =
-        AvaloniaProperty.RegisterDirect<ComboBoxEx, double?>(nameof(DropGlyphSize), o => o.DropGlyphSize, (o, v) => o.DropGlyphSize = v);
+        AvaloniaProperty.RegisterDirect<ComboBoxEx, double?>(nameof(DropGlyphSize), o => o.DropGlyphSize,
+            (o, v) => o.DropGlyphSize = v);
 
     public static readonly DirectProperty<ComboBoxEx, ComboGlyphEnum> GlyphTypeProperty =
-        AvaloniaProperty.RegisterDirect<ComboBoxEx, ComboGlyphEnum>(nameof(GlyphType), o => o.GlyphType, (o, v) => o.GlyphType = v);
+        AvaloniaProperty.RegisterDirect<ComboBoxEx, ComboGlyphEnum>(nameof(GlyphType), o => o.GlyphType,
+            (o, v) => o.GlyphType = v);
 
     public static readonly DirectProperty<ComboBoxEx, FontStyle> PlaceholderFontStyleProperty =
-        AvaloniaProperty.RegisterDirect<ComboBoxEx, FontStyle>(nameof(PlaceholderFontStyle), o => o.PlaceholderFontStyle, (o, v) => o.PlaceholderFontStyle = v);
+        AvaloniaProperty.RegisterDirect<ComboBoxEx, FontStyle>(nameof(PlaceholderFontStyle),
+            o => o.PlaceholderFontStyle, (o, v) => o.PlaceholderFontStyle = v);
 
-    public static readonly StyledProperty<bool> ShowClearButtonProperty = AvaloniaProperty.Register<ComboBoxEx, bool>(nameof(ShowClearButton));
+    public static readonly StyledProperty<bool> ShowClearButtonProperty =
+        AvaloniaProperty.Register<ComboBoxEx, bool>(nameof(ShowClearButton));
 
     public static readonly DirectProperty<ComboBoxEx, string?> TextSearchPropertyNameProperty =
-        AvaloniaProperty.RegisterDirect<ComboBoxEx, string?>(nameof(TextSearchPropertyName), o => o.TextSearchPropertyName, (o, v) => o.TextSearchPropertyName = v);
-
-    public static readonly DirectProperty<ComboBoxEx, bool> DisplayOnlyProperty =
-        AvaloniaProperty.RegisterDirect<ComboBoxEx, bool>(nameof(DisplayOnly), o => o.DisplayOnly, (o, v) => o.DisplayOnly = v);
-
-    private bool _displayOnly = false;
-
-    public bool DisplayOnly
-    {
-        get => _displayOnly;
-        set
-        {
-            SetAndRaise(DisplayOnlyProperty, ref _displayOnly, value);
-            SetPseudoClasses();
-        }
-    }
-
-    private void SetPseudoClasses()
-    {
-        this.PseudoClasses.Set(":displayOnly", _displayOnly);
-        this.PseudoClasses.Set(":standard", !_displayOnly);
-    }
+        AvaloniaProperty.RegisterDirect<ComboBoxEx, string?>(nameof(TextSearchPropertyName),
+            o => o.TextSearchPropertyName, (o, v) => o.TextSearchPropertyName = v);
 
     #endregion
 
-    #region Fields
+    #region Static Fields
 
     private const string _comboDrop = "M1939 486 L2029 576 L1024 1581 L19 576 L109 486 L1024 1401 L1939 486 Z";
 
@@ -84,8 +74,19 @@ public class ComboBoxEx : ComboBox
     private const string _glassRight =
         "m 836.5,1.4041 c 169.2,13.5 317,112.6 392.4,263.2 37.8,75.7 55.7,162.9 50.1,244.1 -6,85.9 -32.3,164.6 -78.5,234.7 -105.8,160.4 -297.6,241.9 -487,207 -28.7,-5.3 -60.3,-14.4 -88,-25.2 -16.5,-6.4 -53.7,-24.5 -68.4,-33.3 l -10.4,-6.2 -197.1,197.1 -197.1,197.1 -76.3,-76.2 -76.2,-76.3 197.1,-197.1 197.1,-197.1 -6.2,-10.4 c -8.8,-14.7 -26.9,-51.9 -33.3,-68.4 -48.8,-125.1 -43.5,-263.9 14.7,-384 46.3,-95.6 121.6,-172 216.3,-219.4 77.9,-38.9 165.9,-56.3 250.8,-49.6 z m -76,161 c -108.3,14.6 -198.7,79.2 -246.5,176 -15.8,31.9 -25.4,63.7 -30.7,101.5 -2.4,17.6 -2.4,61.4 0,79 11,78.2 45,143.8 101.7,196.2 48.2,44.5 107.4,71.9 176,81.5 17.6,2.4 61.4,2.4 79,0 37.8,-5.3 69.6,-14.9 101.5,-30.7 106.8,-52.7 174.8,-158.6 178.2,-277.5 2.6,-92.1 -34,-179.6 -101.3,-242.6 -52.1,-48.7 -117.6,-77.8 -191.2,-84.9 -13.1,-1.3 -52.9,-0.4 -66.7,1.5 z";
 
+    #endregion
+
+    #region Protected fields
+
     protected ContentControl? _comboBoxSelectionContentPresenter;
+
+    #endregion
+
+    #region Private fields
+
     private ComboClearButton? _clearButton;
+
+    private bool _displayOnly;
 
     private Geometry? _dropGlyphPath;
 
@@ -102,7 +103,8 @@ public class ComboBoxEx : ComboBox
 
     static ComboBoxEx()
     {
-        SelectedValueProperty.OverrideMetadata<ComboBoxEx>(new StyledPropertyMetadata<object?>(defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true));
+        SelectedValueProperty.OverrideMetadata<ComboBoxEx>(
+            new StyledPropertyMetadata<object?>(defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true));
     }
 
     /// <summary>
@@ -112,42 +114,7 @@ public class ComboBoxEx : ComboBox
     {
     }
 
-    #region Properties
-
-    /// <summary>
-    ///     Gets or sets the background brush for the clear button.
-    /// </summary>
-    public IBrush? ClearButtonBackground
-    {
-        get => GetValue(ClearButtonBackgroundProperty);
-        set => SetValue(ClearButtonBackgroundProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the geometry for the drop glyph icon.
-    /// </summary>
-    public Geometry? DropGlyphPath
-    {
-        get => _dropGlyphPath;
-        set
-        {
-            SetAndRaise(DropGlyphPathProperty, ref _dropGlyphPath, value);
-            UpdateGlyph();
-        }
-    }
-
-    /// <summary>
-    ///     Gets or sets the size of the drop glyph icon.
-    /// </summary>
-    public double? DropGlyphSize
-    {
-        get => _dropGlyphSize;
-        set
-        {
-            SetAndRaise(DropGlyphSizeProperty, ref _dropGlyphSize, value);
-            UpdateGlyph();
-        }
-    }
+    #region Public Properties
 
     /// <summary>
     ///     Gets or sets the glyph type used for the drop icon.
@@ -195,12 +162,57 @@ public class ComboBoxEx : ComboBox
     } = FontStyle.Normal;
 
     /// <summary>
+    ///     Gets or sets the geometry for the drop glyph icon.
+    /// </summary>
+    public Geometry? DropGlyphPath
+    {
+        get => _dropGlyphPath;
+        set
+        {
+            SetAndRaise(DropGlyphPathProperty, ref _dropGlyphPath, value);
+            UpdateGlyph();
+        }
+    }
+
+    /// <summary>
+    ///     Gets or sets the background brush for the clear button.
+    /// </summary>
+    public IBrush? ClearButtonBackground
+    {
+        get => GetValue(ClearButtonBackgroundProperty);
+        set => SetValue(ClearButtonBackgroundProperty, value);
+    }
+
+    public bool DisplayOnly
+    {
+        get => _displayOnly;
+        set
+        {
+            SetAndRaise(DisplayOnlyProperty, ref _displayOnly, value);
+            SetPseudoClasses();
+        }
+    }
+
+    /// <summary>
     ///     Gets or sets a value indicating whether the clear button is shown.
     /// </summary>
     public bool ShowClearButton
     {
         get => GetValue(ShowClearButtonProperty);
         set => SetValue(ShowClearButtonProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the size of the drop glyph icon.
+    /// </summary>
+    public double? DropGlyphSize
+    {
+        get => _dropGlyphSize;
+        set
+        {
+            SetAndRaise(DropGlyphSizeProperty, ref _dropGlyphSize, value);
+            UpdateGlyph();
+        }
     }
 
     /// <summary>
@@ -214,7 +226,7 @@ public class ComboBoxEx : ComboBox
 
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     protected virtual void DoClear()
     {
@@ -397,7 +409,7 @@ public class ComboBoxEx : ComboBox
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private void CheckCanClear()
     {
@@ -469,6 +481,12 @@ public class ComboBoxEx : ComboBox
                 SelectedValue = obj;
             }
         }
+    }
+
+    private void SetPseudoClasses()
+    {
+        PseudoClasses.Set(":displayOnly", _displayOnly);
+        PseudoClasses.Set(":standard", !_displayOnly);
     }
 
     private void StartTextSearchTimer()

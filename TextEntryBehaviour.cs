@@ -1,6 +1,6 @@
 ﻿// TextEntryBehaviour.cs
-//  Andrew Baylis
-//  Created: 20/01/2024
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
@@ -28,7 +28,7 @@ public enum TextEntryEnum
 
 public class TextEntryBehaviour : Behavior<TextBox>
 {
-    #region Properties
+    #region Public Properties
 
     /// <summary>
     ///     Gets or sets the type of text entry for the associated TextBox.
@@ -47,7 +47,7 @@ public class TextEntryBehaviour : Behavior<TextBox>
 
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     protected override void OnAttached()
     {
@@ -64,7 +64,7 @@ public class TextEntryBehaviour : Behavior<TextBox>
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private void AssociatedObjectOnTextChanging(object? sender, TextChangingEventArgs e)
     {

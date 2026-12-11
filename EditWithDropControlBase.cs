@@ -1,6 +1,6 @@
 ﻿// EditWithDropControlBase.cs
-//  Andrew Baylis
-//  Created: 10/06/2024
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
@@ -23,51 +23,63 @@ namespace AJBAvalonia;
 /// </summary>
 public abstract class EditWithDropControlBase : TemplatedControl
 {
-    #region Avalonia Properties
+    #region Static Fields
 
-    public static readonly StyledProperty<bool> AddShadowProperty = AvaloniaProperty.Register<EditWithDropControlBase, bool>(nameof(AddShadow));
+    public static readonly StyledProperty<bool> AddShadowProperty =
+        AvaloniaProperty.Register<EditWithDropControlBase, bool>(nameof(AddShadow));
 
-    public static readonly StyledProperty<bool> AllowClearProperty = AvaloniaProperty.Register<EditWithDropControlBase, bool>(nameof(AllowClear), true);
+    public static readonly StyledProperty<bool> AllowClearProperty =
+        AvaloniaProperty.Register<EditWithDropControlBase, bool>(nameof(AllowClear), true);
 
     public static readonly DirectProperty<EditWithDropControlBase, bool> CloseDropDownOnClickOutsideProperty =
         AvaloniaProperty.RegisterDirect<EditWithDropControlBase, bool>(nameof(CloseDropDownOnClickOutside),
-                                                                       o => o.CloseDropDownOnClickOutside,
-                                                                       (o, v) => o.CloseDropDownOnClickOutside = v);
+            o => o.CloseDropDownOnClickOutside, (o, v) => o.CloseDropDownOnClickOutside = v);
 
-    public static readonly StyledProperty<bool> ConstrainPopupWidthProperty = AvaloniaProperty.Register<EditWithDropControlBase, bool>(nameof(ConstrainPopupWidth));
+    public static readonly StyledProperty<bool> ConstrainPopupWidthProperty =
+        AvaloniaProperty.Register<EditWithDropControlBase, bool>(nameof(ConstrainPopupWidth));
 
     public static readonly DirectProperty<EditWithDropControlBase, Geometry?> DropGlyphPathProperty =
-        AvaloniaProperty.RegisterDirect<EditWithDropControlBase, Geometry?>(nameof(DropGlyphPath), o => o.DropGlyphPath, (o, v) => o.DropGlyphPath = v);
+        AvaloniaProperty.RegisterDirect<EditWithDropControlBase, Geometry?>(nameof(DropGlyphPath), o => o.DropGlyphPath,
+            (o, v) => o.DropGlyphPath = v);
 
     public static readonly DirectProperty<EditWithDropControlBase, double?> DropGlyphSizeProperty =
-        AvaloniaProperty.RegisterDirect<EditWithDropControlBase, double?>(nameof(DropGlyphSize), o => o.DropGlyphSize, (o, v) => o.DropGlyphSize = v);
+        AvaloniaProperty.RegisterDirect<EditWithDropControlBase, double?>(nameof(DropGlyphSize), o => o.DropGlyphSize,
+            (o, v) => o.DropGlyphSize = v);
+
+    public static readonly StyledProperty<bool> EditReadOnlyProperty =
+        AvaloniaProperty.Register<EditWithDropControlBase, bool>(nameof(EditReadOnly));
 
     public static readonly StyledProperty<string?> EditorValueProperty =
-        AvaloniaProperty.Register<EditWithDropControlBase, string?>(nameof(EditorValue), defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
-
-    public static readonly StyledProperty<bool> EditReadOnlyProperty = AvaloniaProperty.Register<EditWithDropControlBase, bool>(nameof(EditReadOnly));
+        AvaloniaProperty.Register<EditWithDropControlBase, string?>(nameof(EditorValue),
+            defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
 
     public static readonly StyledProperty<PlacementMode> FlyoutPlacementProperty =
-        AvaloniaProperty.Register<EditWithDropControlBase, PlacementMode>(nameof(FlyoutPlacement), PlacementMode.BottomEdgeAlignedLeft);
+        AvaloniaProperty.Register<EditWithDropControlBase, PlacementMode>(nameof(FlyoutPlacement),
+            PlacementMode.BottomEdgeAlignedLeft);
 
     public static readonly DirectProperty<EditWithDropControlBase, ComboGlyphEnum> GlyphTypeProperty =
-        AvaloniaProperty.RegisterDirect<EditWithDropControlBase, ComboGlyphEnum>(nameof(GlyphType), o => o.GlyphType, (o, v) => o.GlyphType = v);
+        AvaloniaProperty.RegisterDirect<EditWithDropControlBase, ComboGlyphEnum>(nameof(GlyphType), o => o.GlyphType,
+            (o, v) => o.GlyphType = v);
 
     public static readonly StyledProperty<IBrush?> PopUpBackgroundProperty =
         AvaloniaProperty.Register<EditWithDropControlBase, IBrush?>(nameof(PopUpBackground), Brushes.WhiteSmoke);
 
-    public static readonly StyledProperty<IBrush?> PopupBorderBrushProperty = AvaloniaProperty.Register<EditWithDropControlBase, IBrush?>(nameof(PopupBorderBrush));
+    public static readonly StyledProperty<IBrush?> PopupBorderBrushProperty =
+        AvaloniaProperty.Register<EditWithDropControlBase, IBrush?>(nameof(PopupBorderBrush));
 
-    public static readonly StyledProperty<Thickness> PopupBorderThicknessProperty = AvaloniaProperty.Register<EditWithDropControlBase, Thickness>(nameof(PopupBorderThickness));
+    public static readonly StyledProperty<Thickness> PopupBorderThicknessProperty =
+        AvaloniaProperty.Register<EditWithDropControlBase, Thickness>(nameof(PopupBorderThickness));
 
-    public static readonly StyledProperty<Thickness> PopupPaddingProperty = AvaloniaProperty.Register<EditWithDropControlBase, Thickness>(nameof(PopupPadding));
+    public static readonly StyledProperty<Thickness> PopupPaddingProperty =
+        AvaloniaProperty.Register<EditWithDropControlBase, Thickness>(nameof(PopupPadding));
 
     public static readonly StyledProperty<VerticalAlignment> VerticalContentAlignmentProperty =
-        AvaloniaProperty.Register<EditWithDropControlBase, VerticalAlignment>(nameof(VerticalContentAlignment), VerticalAlignment.Center);
+        AvaloniaProperty.Register<EditWithDropControlBase, VerticalAlignment>(nameof(VerticalContentAlignment),
+            VerticalAlignment.Center);
 
     #endregion
 
-    #region Fields
+    #region Static Fields
 
     private const string _comboDrop = "M1939 486 L2029 576 L1024 1581 L19 576 L109 486 L1024 1401 L1939 486 Z";
 
@@ -78,6 +90,10 @@ public abstract class EditWithDropControlBase : TemplatedControl
 
     private const string _glassRight =
         "m 836.5,1.4041 c 169.2,13.5 317,112.6 392.4,263.2 37.8,75.7 55.7,162.9 50.1,244.1 -6,85.9 -32.3,164.6 -78.5,234.7 -105.8,160.4 -297.6,241.9 -487,207 -28.7,-5.3 -60.3,-14.4 -88,-25.2 -16.5,-6.4 -53.7,-24.5 -68.4,-33.3 l -10.4,-6.2 -197.1,197.1 -197.1,197.1 -76.3,-76.2 -76.2,-76.3 197.1,-197.1 197.1,-197.1 -6.2,-10.4 c -8.8,-14.7 -26.9,-51.9 -33.3,-68.4 -48.8,-125.1 -43.5,-263.9 14.7,-384 46.3,-95.6 121.6,-172 216.3,-219.4 77.9,-38.9 165.9,-56.3 250.8,-49.6 z m -76,161 c -108.3,14.6 -198.7,79.2 -246.5,176 -15.8,31.9 -25.4,63.7 -30.7,101.5 -2.4,17.6 -2.4,61.4 0,79 11,78.2 45,143.8 101.7,196.2 48.2,44.5 107.4,71.9 176,81.5 17.6,2.4 61.4,2.4 79,0 37.8,-5.3 69.6,-14.9 101.5,-30.7 106.8,-52.7 174.8,-158.6 178.2,-277.5 2.6,-92.1 -34,-179.6 -101.3,-242.6 -52.1,-48.7 -117.6,-77.8 -191.2,-84.9 -13.1,-1.3 -52.9,-0.4 -66.7,1.5 z";
+
+    #endregion
+
+    #region Private fields
 
     private readonly Popup _dropPopup;
     private readonly Border _popBorder;
@@ -110,96 +126,7 @@ public abstract class EditWithDropControlBase : TemplatedControl
         _dropPopup.Closed += DropPopupOnClosed;
     }
 
-    #region Properties
-
-    /// <summary>
-    ///     Gets or sets whether the popup should add a drop shadow.
-    /// </summary>
-    public bool AddShadow
-    {
-        get => GetValue(AddShadowProperty);
-        set => SetValue(AddShadowProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets whether the embedded editor allows clearing its text.
-    /// </summary>
-    public bool AllowClear
-    {
-        get => GetValue(AllowClearProperty);
-        set => SetValue(AllowClearProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets whether clicking outside closes the popup when not light-dismiss.
-    /// </summary>
-    public bool CloseDropDownOnClickOutside
-    {
-        get => _closeDropDownOnClickOutside;
-        set => SetAndRaise(CloseDropDownOnClickOutsideProperty, ref _closeDropDownOnClickOutside, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets whether the popup width should be constrained to the control width.
-    /// </summary>
-    public bool ConstrainPopupWidth
-    {
-        get => GetValue(ConstrainPopupWidthProperty);
-        set => SetValue(ConstrainPopupWidthProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the geometry used for the drop glyph icon.
-    /// </summary>
-    public Geometry? DropGlyphPath
-    {
-        get => _dropGlyphPath;
-        set
-        {
-            SetAndRaise(DropGlyphPathProperty, ref _dropGlyphPath, value);
-            UpdateGlyph();
-        }
-    }
-
-    /// <summary>
-    ///     Gets or sets the size of the drop glyph icon.
-    /// </summary>
-    public double? DropGlyphSize
-    {
-        get => _dropGlyphSize;
-        set
-        {
-            SetAndRaise(DropGlyphSizeProperty, ref _dropGlyphSize, value);
-            UpdateGlyph();
-        }
-    }
-
-    /// <summary>
-    ///     Gets or sets the editor value bound to the embedded editor.
-    /// </summary>
-    public string? EditorValue
-    {
-        get => GetValue(EditorValueProperty);
-        set => SetValue(EditorValueProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets whether the embedded editor is read-only.
-    /// </summary>
-    public bool EditReadOnly
-    {
-        get => GetValue(EditReadOnlyProperty);
-        set => SetValue(EditReadOnlyProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the placement mode used for the popup.
-    /// </summary>
-    public PlacementMode FlyoutPlacement
-    {
-        get => GetValue(FlyoutPlacementProperty);
-        set => SetValue(FlyoutPlacementProperty, value);
-    }
+    #region Public Properties
 
     /// <summary>
     ///     Gets or sets the glyph type used for the drop icon.
@@ -238,6 +165,19 @@ public abstract class EditWithDropControlBase : TemplatedControl
     }
 
     /// <summary>
+    ///     Gets or sets the geometry used for the drop glyph icon.
+    /// </summary>
+    public Geometry? DropGlyphPath
+    {
+        get => _dropGlyphPath;
+        set
+        {
+            SetAndRaise(DropGlyphPathProperty, ref _dropGlyphPath, value);
+            UpdateGlyph();
+        }
+    }
+
+    /// <summary>
     ///     Gets or sets the popup background brush.
     /// </summary>
     public IBrush? PopUpBackground
@@ -253,6 +193,15 @@ public abstract class EditWithDropControlBase : TemplatedControl
     {
         get => GetValue(PopupBorderBrushProperty);
         set => SetValue(PopupBorderBrushProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the placement mode used for the popup.
+    /// </summary>
+    public PlacementMode FlyoutPlacement
+    {
+        get => GetValue(FlyoutPlacementProperty);
+        set => SetValue(FlyoutPlacementProperty, value);
     }
 
     /// <summary>
@@ -281,6 +230,77 @@ public abstract class EditWithDropControlBase : TemplatedControl
         get => GetValue(VerticalContentAlignmentProperty);
         set => SetValue(VerticalContentAlignmentProperty, value);
     }
+
+    /// <summary>
+    ///     Gets or sets whether the popup should add a drop shadow.
+    /// </summary>
+    public bool AddShadow
+    {
+        get => GetValue(AddShadowProperty);
+        set => SetValue(AddShadowProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets whether the embedded editor allows clearing its text.
+    /// </summary>
+    public bool AllowClear
+    {
+        get => GetValue(AllowClearProperty);
+        set => SetValue(AllowClearProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets whether clicking outside closes the popup when not light-dismiss.
+    /// </summary>
+    public bool CloseDropDownOnClickOutside
+    {
+        get => _closeDropDownOnClickOutside;
+        set => SetAndRaise(CloseDropDownOnClickOutsideProperty, ref _closeDropDownOnClickOutside, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets whether the popup width should be constrained to the control width.
+    /// </summary>
+    public bool ConstrainPopupWidth
+    {
+        get => GetValue(ConstrainPopupWidthProperty);
+        set => SetValue(ConstrainPopupWidthProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets whether the embedded editor is read-only.
+    /// </summary>
+    public bool EditReadOnly
+    {
+        get => GetValue(EditReadOnlyProperty);
+        set => SetValue(EditReadOnlyProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the size of the drop glyph icon.
+    /// </summary>
+    public double? DropGlyphSize
+    {
+        get => _dropGlyphSize;
+        set
+        {
+            SetAndRaise(DropGlyphSizeProperty, ref _dropGlyphSize, value);
+            UpdateGlyph();
+        }
+    }
+
+    /// <summary>
+    ///     Gets or sets the editor value bound to the embedded editor.
+    /// </summary>
+    public string? EditorValue
+    {
+        get => GetValue(EditorValueProperty);
+        set => SetValue(EditorValueProperty, value);
+    }
+
+    #endregion
+
+    #region Protected Properties
 
     /// <summary>
     ///     Gets or sets the control used as the internal content of the popup.
@@ -316,7 +336,7 @@ public abstract class EditWithDropControlBase : TemplatedControl
 
     #endregion
 
-    #region Public Methods
+    #region Public methods
 
     /// <summary>
     ///     Closes the drop-down popup.
@@ -329,7 +349,7 @@ public abstract class EditWithDropControlBase : TemplatedControl
 
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     /// <summary>
     ///     Applies the control template and initializes named template parts.
@@ -431,7 +451,7 @@ public abstract class EditWithDropControlBase : TemplatedControl
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private void DoOpenFlyout()
     {
@@ -441,13 +461,15 @@ public abstract class EditWithDropControlBase : TemplatedControl
             {
                 if (ConstrainPopupWidth)
                 {
-                    InternalDropControl.Width = Bounds.Width - PopupPadding.Left - PopupPadding.Right - PopupBorderThickness.Left - PopupBorderThickness.Right -
+                    InternalDropControl.Width = Bounds.Width - PopupPadding.Left - PopupPadding.Right -
+                                                PopupBorderThickness.Left - PopupBorderThickness.Right -
                                                 BorderThickness.Left - BorderThickness.Right;
                 }
                 else
                 {
                     InternalDropControl.Width = double.NaN;
-                    InternalDropControl.MinWidth = _editBox.Bounds.Width - PopupPadding.Left - PopupPadding.Right - PopupBorderThickness.Left - PopupBorderThickness.Right -
+                    InternalDropControl.MinWidth = _editBox.Bounds.Width - PopupPadding.Left - PopupPadding.Right -
+                                                   PopupBorderThickness.Left - PopupBorderThickness.Right -
                                                    BorderThickness.Left - BorderThickness.Right;
                 }
 
@@ -489,12 +511,12 @@ public abstract class EditWithDropControlBase : TemplatedControl
         if (EditReadOnly)
         {
             _dropPopup.PlacementTarget = _displayBorder;
-            ((ISetLogicalParent) _dropPopup).SetParent(_displayBorder);
+            ((ISetLogicalParent)_dropPopup).SetParent(_displayBorder);
         }
         else
         {
             _dropPopup.PlacementTarget = _editBox;
-            ((ISetLogicalParent) _dropPopup).SetParent(_editBox);
+            ((ISetLogicalParent)_dropPopup).SetParent(_editBox);
         }
     }
 

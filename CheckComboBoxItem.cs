@@ -1,6 +1,6 @@
 ﻿// CheckComboBoxItem.cs
 // Andrew Baylis
-// Created: 11/07/2026
+// 02 05 2026
 
 #region using
 
@@ -16,14 +16,14 @@ namespace AJBAvalonia;
 /// </summary>
 public class CheckComboBoxItem(object? itemData) : AvaloniaObject
 {
-    #region Static Public
+    #region Static Fields
 
     public static readonly StyledProperty<bool> IsSelectedProperty =
         AvaloniaProperty.Register<CheckComboBoxItem, bool>(nameof(IsSelected), defaultBindingMode: BindingMode.TwoWay);
 
     #endregion
 
-    #region Public properties
+    #region Public Properties
 
     /// <summary>
     ///     Gets or sets a value indicating whether the item is selected.

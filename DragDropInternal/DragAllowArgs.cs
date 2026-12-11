@@ -1,6 +1,6 @@
 ﻿// DragAllowArgs.cs
-//  Andrew Baylis
-//  Created: 13/03/2026
+// Andrew Baylis
+// 14 07 2026
 
 #region using
 
@@ -18,11 +18,11 @@ internal class DragAllowArgs : EventArgs
         Allow = true;
     }
 
-    #region Properties
-
-    public bool Allow { get; set; }
+    #region Public Properties
 
     public PointerPressedEventArgs PointerArgs { get; }
+
+    public bool Allow { get; set; }
 
     #endregion
 }

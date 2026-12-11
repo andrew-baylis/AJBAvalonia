@@ -1,6 +1,6 @@
 ﻿// ComboGlyphEnum.cs
-//  Andrew Baylis
-//  Created: 02/08/2025
+// Andrew Baylis
+// 02 05 2026
 
 namespace AJBAvalonia;
 

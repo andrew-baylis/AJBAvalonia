@@ -1,17 +1,17 @@
 ﻿// AnimatedBrushExtension.cs
-//  Andrew Baylis
-//  Created: 16/02/2026
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Animation.Easings;
 using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
 
 #endregion
 
@@ -26,7 +26,7 @@ public enum AnimationDirection
 
 public class AnimatedBrushExtension : INotifyPropertyChanged, IDisposable
 {
-    #region Fields
+    #region Private fields
 
     private CancellationTokenSource? _animationCancellationTokenSource;
 
@@ -70,13 +70,7 @@ public class AnimatedBrushExtension : INotifyPropertyChanged, IDisposable
 
     #endregion
 
-    #region Properties
-
-    public int DelayStart
-    {
-        get => _delayStart;
-        set => SetField(ref _delayStart, value);
-    }
+    #region Public Properties
 
     public AnimationDirection Direction
     {
@@ -84,16 +78,10 @@ public class AnimatedBrushExtension : INotifyPropertyChanged, IDisposable
         set => SetField(ref _direction, value);
     }
 
-    public TimeSpan Duration
+    public Color StartColor
     {
-        get => _duration;
-        set => SetField(ref _duration, value);
-    }
-
-    public Easing Easing
-    {
-        get => _easing;
-        set => SetField(ref _easing, value);
+        get => _startColor;
+        set => SetField(ref _startColor, value);
     }
 
     public Color? EndColor
@@ -102,30 +90,16 @@ public class AnimatedBrushExtension : INotifyPropertyChanged, IDisposable
         set => SetField(ref _endColor, value);
     }
 
-    public RelativePoint EndPoint
-    {
-        get => _endPoint;
-        set => SetField(ref _endPoint, value);
-    }
-
     public Color? MidColor
     {
         get => _midColor ?? _startColor;
         set => SetField(ref _midColor, value);
     }
 
-    public double MidColorWidth
+    public Easing Easing
     {
-        get => _midColorWidth;
-        set
-        {
-            if (value is < 0 or > 1)
-            {
-                value = -1;
-            }
-
-            SetField(ref _midColorWidth, value);
-        }
+        get => _easing;
+        set => SetField(ref _easing, value);
     }
 
     public IBrush ModifiedBrush
@@ -153,16 +127,42 @@ public class AnimatedBrushExtension : INotifyPropertyChanged, IDisposable
         }
     }
 
-    public Color StartColor
+    public RelativePoint EndPoint
     {
-        get => _startColor;
-        set => SetField(ref _startColor, value);
+        get => _endPoint;
+        set => SetField(ref _endPoint, value);
     }
 
     public RelativePoint StartPoint
     {
         get => _startPoint;
         set => SetField(ref _startPoint, value);
+    }
+
+    public TimeSpan Duration
+    {
+        get => _duration;
+        set => SetField(ref _duration, value);
+    }
+
+    public double MidColorWidth
+    {
+        get => _midColorWidth;
+        set
+        {
+            if (value is < 0 or > 1)
+            {
+                value = -1;
+            }
+
+            SetField(ref _midColorWidth, value);
+        }
+    }
+
+    public int DelayStart
+    {
+        get => _delayStart;
+        set => SetField(ref _delayStart, value);
     }
 
     public int StepMilliseconds
@@ -179,7 +179,13 @@ public class AnimatedBrushExtension : INotifyPropertyChanged, IDisposable
 
     #endregion
 
-    #region Public Methods
+    #region Events
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    #endregion
+
+    #region Public methods
 
     public BindingBase GetBinding()
     {
@@ -196,7 +202,7 @@ public class AnimatedBrushExtension : INotifyPropertyChanged, IDisposable
 
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     protected async Task AnimateBrush(CancellationToken cancellationToken)
     {
@@ -264,11 +270,12 @@ public class AnimatedBrushExtension : INotifyPropertyChanged, IDisposable
     {
         StopAnimation();
         _animationCancellationTokenSource = new CancellationTokenSource();
-        _animationTask = Task.Run(async () => { await AnimateBrush(_animationCancellationTokenSource.Token); }).ContinueWith(_ =>
-        {
-            _animationCancellationTokenSource?.Dispose();
-            _animationCancellationTokenSource = null;
-        });
+        _animationTask = Task.Run(async () => { await AnimateBrush(_animationCancellationTokenSource.Token); })
+            .ContinueWith(_ =>
+            {
+                _animationCancellationTokenSource?.Dispose();
+                _animationCancellationTokenSource = null;
+            });
     }
 
     protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
@@ -285,7 +292,7 @@ public class AnimatedBrushExtension : INotifyPropertyChanged, IDisposable
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private double CalculatePosition()
     {
@@ -364,19 +371,13 @@ public class AnimatedBrushExtension : INotifyPropertyChanged, IDisposable
 
     #endregion
 
-    #region IDisposable Members
+    #region IDisposable interface
 
     public void Dispose()
     {
         StopAnimation();
         GC.SuppressFinalize(this);
     }
-
-    #endregion
-
-    #region INotifyPropertyChanged Members
-
-    public event PropertyChangedEventHandler? PropertyChanged;
 
     #endregion
 }

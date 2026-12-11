@@ -1,6 +1,6 @@
 ﻿// SystemColorExtension.cs
-//  Andrew Baylis
-//  Created: 28/11/2025
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
@@ -14,7 +14,7 @@ namespace AJBAvalonia;
 
 public static class SystemColorExtension
 {
-    #region Static Methods
+    #region Public methods
 
     public static void CheckAndSetColor(string key, string keySource, double luminanceValue)
     {
@@ -40,7 +40,7 @@ public static class SystemColorExtension
         var b1 = color.B / 255.0;
         var b = b1 <= 0.03928 ? b1 / 12.92 : Math.Pow((b1 + 0.055) / 1.055, 2.4);
         //L = 0.2126 * R + 0.7152 * G + 0.0722 * B
-        return (0.2126 * r) + (0.7152 * g) + (0.0722 * b);
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     }
 
     public static IBrush? GetDynamicSystemBrush(string brushName)
@@ -61,6 +61,10 @@ public static class SystemColorExtension
         return color.GetColorLuminance() < 0.179 ? Colors.White : Colors.Black;
     }
 
+    #endregion
+
+    #region Private methods
+
     private static Color MakeNewColor(Color SourceColor, double LuminancePercent)
     {
         var hsl = SourceColor.ToHsl();
@@ -70,14 +74,15 @@ public static class SystemColorExtension
 
         if (LuminancePercent < 0)
         {
-            luminance -= ((1 - luminance) * LuminancePercent / 100d);
+            luminance -= (1 - luminance) * LuminancePercent / 100d;
         }
         else
         {
             luminance = luminance * LuminancePercent / 100d;
         }
 
-        var lighHSL = HslColor.FromHsl(Math.Clamp(hue, 0, 360d), Math.Clamp(saturation, 0d, 1d), Math.Clamp(luminance, 0, 1d));
+        var lighHSL = HslColor.FromHsl(Math.Clamp(hue, 0, 360d), Math.Clamp(saturation, 0d, 1d),
+            Math.Clamp(luminance, 0, 1d));
         return lighHSL.ToRgb();
     }
 

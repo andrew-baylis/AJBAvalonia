@@ -1,6 +1,6 @@
 ﻿// EnumDescBindingSourceExtension.cs
 // Andrew Baylis
-//  Created: 20/01/2024
+// 02 05 2026
 
 #region using
 
@@ -61,12 +61,12 @@ public readonly struct EnumDesc : IEquatable<EnumDesc>
 
             if (Value != null)
             {
-                hash = (hash * 31) + Value.GetHashCode();
+                hash = hash * 31 + Value.GetHashCode();
             }
 
             if (!string.IsNullOrEmpty(Description))
             {
-                hash = (hash * 31) + Description.GetHashCode();
+                hash = hash * 31 + Description.GetHashCode();
             }
 
             return hash;
@@ -91,7 +91,7 @@ public readonly struct EnumDesc : IEquatable<EnumDesc>
 /// </summary>
 public class EnumDescBindingSourceExtension : MarkupExtension
 {
-    #region Fields
+    #region Private fields
 
     private Type? _enumType;
 
@@ -106,7 +106,7 @@ public class EnumDescBindingSourceExtension : MarkupExtension
         EnumType = enumType;
     }
 
-    #region Properties
+    #region Public Properties
 
     public Type? EnumType
     {
@@ -132,7 +132,7 @@ public class EnumDescBindingSourceExtension : MarkupExtension
 
     #endregion
 
-    #region Override Methods
+    #region Public methods
 
     public override object ProvideValue(IServiceProvider serviceProvider)
     {
@@ -146,7 +146,7 @@ public class EnumDescBindingSourceExtension : MarkupExtension
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private string GetEnumDescription(object enumerationValue)
     {
@@ -168,7 +168,7 @@ public class EnumDescBindingSourceExtension : MarkupExtension
 
                 if (attrs.Length > 0)
                 {
-                    return ((DescriptionAttribute) attrs[0]).Description;
+                    return ((DescriptionAttribute)attrs[0]).Description;
                 }
             }
         }

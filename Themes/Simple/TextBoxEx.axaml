@@ -137,7 +137,8 @@
                                     Text="{TemplateBinding Watermark}">
                                     <TextBlock.IsVisible>
                                         <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                            <Binding Path="UseFloatingWatermark" RelativeSource="{RelativeSource TemplatedParent}" />
+                                            <Binding Path="UseFloatingWatermark"
+                                                     RelativeSource="{RelativeSource TemplatedParent}" />
                                             <Binding
                                                 Converter="{x:Static StringConverters.IsNotNullOrEmpty}"
                                                 Path="Text"

@@ -1,6 +1,6 @@
 ﻿// DynamicContrastBrushExtension.cs
-//  Andrew Baylis
-//  Created: 06/02/2026
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
@@ -18,22 +18,24 @@ namespace AJBAvalonia;
 /// </summary>
 public class DynamicContrastBrushExtension : AvaloniaObject
 {
-    #region Avalonia Properties
+    #region Static Fields
 
-    public static readonly StyledProperty<IBrush?> BrushProperty = AvaloniaProperty.Register<DynamicContrastBrushExtension, IBrush?>(nameof(Brush));
+    public static readonly StyledProperty<IBrush?> BrushProperty =
+        AvaloniaProperty.Register<DynamicContrastBrushExtension, IBrush?>(nameof(Brush));
 
     public static readonly DirectProperty<DynamicContrastBrushExtension, IBrush?> ModifiedBrushProperty =
-        AvaloniaProperty.RegisterDirect<DynamicContrastBrushExtension, IBrush?>(nameof(ModifiedBrush), o => o.ModifiedBrush);
+        AvaloniaProperty.RegisterDirect<DynamicContrastBrushExtension, IBrush?>(nameof(ModifiedBrush),
+            o => o.ModifiedBrush);
 
     #endregion
 
-    #region Fields
+    #region Private fields
 
     private IBrush? _modifiedBrush = new SolidColorBrush(Colors.Black);
 
     #endregion
 
-    #region Properties
+    #region Public Properties
 
     public IBrush? Brush
     {
@@ -49,16 +51,16 @@ public class DynamicContrastBrushExtension : AvaloniaObject
 
     #endregion
 
-    #region Public Methods
+    #region Public methods
 
     public object ProvideValue(IServiceProvider serviceProvider)
     {
-        return new Binding(nameof(ModifiedBrush)) {Source = this};
+        return new Binding(nameof(ModifiedBrush)) { Source = this };
     }
 
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -71,7 +73,7 @@ public class DynamicContrastBrushExtension : AvaloniaObject
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private void UpdateModifiedBrush()
     {

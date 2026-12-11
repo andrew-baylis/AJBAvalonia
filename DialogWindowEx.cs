@@ -1,6 +1,6 @@
 ﻿// DialogWindowEx.cs
-//  Andrew Baylis
-//  Created: 06/02/2026
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
@@ -19,29 +19,32 @@ namespace AJBAvalonia;
 
 public class DialogWindowEx : Window
 {
-    #region Avalonia Properties
+    #region Static Fields
 
-    public static readonly StyledProperty<HorizontalAlignment> TitleAlignmentProperty = AvaloniaProperty.Register<DialogWindowEx, HorizontalAlignment>(nameof(TitleAlignment));
+    public static readonly StyledProperty<Bitmap?> CaptionBitmapProperty =
+        AvaloniaProperty.Register<DialogWindowEx, Bitmap?>(nameof(CaptionBitmap));
 
-    public static readonly StyledProperty<double> TitleFontSizeProperty = AvaloniaProperty.Register<DialogWindowEx, double>(nameof(TitleFontSize), 14.0d);
+    public static readonly StyledProperty<HorizontalAlignment> TitleAlignmentProperty =
+        AvaloniaProperty.Register<DialogWindowEx, HorizontalAlignment>(nameof(TitleAlignment));
 
-    public static readonly StyledProperty<Bitmap?> CaptionBitmapProperty = AvaloniaProperty.Register<DialogWindowEx, Bitmap?>(nameof(CaptionBitmap));
+    public static readonly StyledProperty<double> TitleFontSizeProperty =
+        AvaloniaProperty.Register<DialogWindowEx, double>(nameof(TitleFontSize), 14.0d);
+
+    #endregion
+
+    #region Private fields
+
+    private Button? _closeButton;
+
+    #endregion
+
+    #region Public Properties
 
     public Bitmap? CaptionBitmap
     {
         get => GetValue(CaptionBitmapProperty);
         set => SetValue(CaptionBitmapProperty, value);
     }
-
-    #endregion
-
-    #region Fields
-
-    private Button? _closeButton;
-
-    #endregion
-
-    #region Properties
 
     public HorizontalAlignment TitleAlignment
     {
@@ -55,11 +58,15 @@ public class DialogWindowEx : Window
         set => SetValue(TitleFontSizeProperty, value);
     }
 
+    #endregion
+
+    #region Protected Properties
+
     protected override Type StyleKeyOverride => typeof(DialogWindowEx);
 
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -69,6 +76,17 @@ public class DialogWindowEx : Window
         _closeButton?.Click += CloseButton_Click;
 
         SetIconFromCaptionBitmap();
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+
+        // Forward non-client area events to the custom caption bar
+        if (e.Source is Control { Name: "PART_CaptionBorder" })
+        {
+            BeginMoveDrag(e);
+        }
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -92,20 +110,9 @@ public class DialogWindowEx : Window
         }
     }
 
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
-    {
-        base.OnPointerPressed(e);
-
-        // Forward non-client area events to the custom caption bar
-        if (e.Source is Control { Name: "PART_CaptionBorder" })
-        {
-            BeginMoveDrag(e);
-        }
-    }
-
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private void CloseButton_Click(object? sender, RoutedEventArgs e)
     {

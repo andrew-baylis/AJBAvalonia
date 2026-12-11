@@ -1,6 +1,6 @@
 ﻿// BitmapSourceExtension.cs
 // Andrew Baylis
-//  Created: 20/01/2024
+// 02 05 2026
 
 #region using
 
@@ -15,13 +15,13 @@ namespace AJBAvalonia.Markup;
 
 public class BitmapSourceExtension
 {
-    #region Properties
+    #region Public Properties
 
     public Uri? Source { get; set; }
 
     #endregion
 
-    #region Override Methods
+    #region Public methods
 
     public Bitmap ProvideValue(IServiceProvider serviceProvider)
     {
@@ -37,7 +37,7 @@ public class BitmapSourceExtension
                 }
                 else
                 {
-                    var callerUri = ((IUriContext?) serviceProvider.GetService(typeof(IUriContext)))?.BaseUri;
+                    var callerUri = ((IUriContext?)serviceProvider.GetService(typeof(IUriContext)))?.BaseUri;
                     if (callerUri != null)
                     {
                         Source = new Uri(callerUri, Source.OriginalString);

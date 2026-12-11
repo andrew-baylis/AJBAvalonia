@@ -1,6 +1,6 @@
 ﻿// NumericTextBox.cs
 // Andrew Baylis
-// Created: 10/07/2026
+// 02 05 2026
 
 #region using
 
@@ -24,7 +24,7 @@ namespace AJBAvalonia;
 /// </summary>
 public class NumericTextBox : TextBoxEx
 {
-    #region Static Public
+    #region Static Fields
 
     public static readonly DirectProperty<NumericTextBox, bool> CheckMaxMinValuesProperty =
         AvaloniaProperty.RegisterDirect<NumericTextBox, bool>(nameof(CheckMaxMinValues), o => o.CheckMaxMinValues,
@@ -91,7 +91,16 @@ public class NumericTextBox : TextBoxEx
         AffectsRender<NumericTextBox>(CaretIndexProperty);
     }
 
-    #region Public properties
+    #region Public Properties
+
+    /// <summary>
+    ///     Gets or sets the numeric entry type used to validate text.
+    /// </summary>
+    public TextEntryEnum NumberEntryType
+    {
+        get;
+        set => SetAndRaise(NumberEntryTypeProperty, ref field, value);
+    } = TextEntryEnum.AnyDouble;
 
     /// <summary>
     ///     Gets or sets whether the control enforces maximum and minimum value checks.
@@ -112,6 +121,15 @@ public class NumericTextBox : TextBoxEx
     }
 
     /// <summary>
+    ///     Immediately updates the numeric value on a change to the text, otherwise wait until Enter or lost focus.
+    /// </summary>
+    public bool NumericValueImmediateUpdate
+    {
+        get;
+        set => SetAndRaise(NumericValueImmediateUpdateProperty, ref field, value);
+    } = true;
+
+    /// <summary>
     ///     Gets or sets the maximum allowed value.
     /// </summary>
     public object? MaximumValue
@@ -130,24 +148,6 @@ public class NumericTextBox : TextBoxEx
     }
 
     /// <summary>
-    ///     Gets or sets the display format string for the numeric value.
-    /// </summary>
-    public string? NumberDisplayFormat
-    {
-        get => GetValue(NumberDisplayFormatProperty);
-        set => SetValue(NumberDisplayFormatProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the numeric entry type used to validate text.
-    /// </summary>
-    public TextEntryEnum NumberEntryType
-    {
-        get;
-        set => SetAndRaise(NumberEntryTypeProperty, ref field, value);
-    } = TextEntryEnum.AnyDouble;
-
-    /// <summary>
     ///     Gets or sets the numeric value represented by the control.
     /// </summary>
     public object? NumericValue
@@ -157,17 +157,17 @@ public class NumericTextBox : TextBoxEx
     }
 
     /// <summary>
-    ///     Immediately updates the numeric value on a change to the text, otherwise wait until Enter or lost focus.
+    ///     Gets or sets the display format string for the numeric value.
     /// </summary>
-    public bool NumericValueImmediateUpdate
+    public string? NumberDisplayFormat
     {
-        get;
-        set => SetAndRaise(NumericValueImmediateUpdateProperty, ref field, value);
-    } = true;
+        get => GetValue(NumberDisplayFormatProperty);
+        set => SetValue(NumberDisplayFormatProperty, value);
+    }
 
     #endregion
 
-    #region Protected properties
+    #region Protected Properties
 
     /// <summary>
     ///     Gets the style key used for theming.
@@ -176,7 +176,7 @@ public class NumericTextBox : TextBoxEx
 
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     protected override void OnClearText()
     {
@@ -291,7 +291,7 @@ public class NumericTextBox : TextBoxEx
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private void CheckText(string? input)
     {

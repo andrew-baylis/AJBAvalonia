@@ -1,6 +1,6 @@
 ﻿// WeakEventExtensions.cs
 // Andrew Baylis
-//  Created: 22/09/2024
+// 02 05 2026
 
 #region using
 
@@ -13,16 +13,20 @@ namespace AJBAvalonia;
 
 public static class WeakEventExtensions
 {
-    #region Static Methods
+    #region Public methods
 
-    public static void PropertyChangedSubscribe<THostClass>(INotifyPropertyChanged target, EventHandler<PropertyChangedEventArgs> handlerInHost) where THostClass : class
+    public static void PropertyChangedSubscribe<THostClass>(INotifyPropertyChanged target,
+        EventHandler<PropertyChangedEventArgs> handlerInHost) where THostClass : class
     {
-        WeakEventHandlerManager.Subscribe<INotifyPropertyChanged, PropertyChangedEventArgs, THostClass>(target, nameof(INotifyPropertyChanged.PropertyChanged), handlerInHost);
+        WeakEventHandlerManager.Subscribe<INotifyPropertyChanged, PropertyChangedEventArgs, THostClass>(target,
+            nameof(INotifyPropertyChanged.PropertyChanged), handlerInHost);
     }
 
-    public static void PropertyChangedUnsubscribe<THostClass>(INotifyPropertyChanged target, EventHandler<PropertyChangedEventArgs> handlerInHost) where THostClass : class
+    public static void PropertyChangedUnsubscribe<THostClass>(INotifyPropertyChanged target,
+        EventHandler<PropertyChangedEventArgs> handlerInHost) where THostClass : class
     {
-        WeakEventHandlerManager.Unsubscribe<PropertyChangedEventArgs, THostClass>(target, nameof(INotifyPropertyChanged.PropertyChanged), handlerInHost);
+        WeakEventHandlerManager.Unsubscribe<PropertyChangedEventArgs, THostClass>(target,
+            nameof(INotifyPropertyChanged.PropertyChanged), handlerInHost);
     }
 
     #endregion

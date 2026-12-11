@@ -1,6 +1,6 @@
 ﻿// CheckBoxGroup.cs
-//  Andrew Baylis
-//  Created: 19/02/2025
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
@@ -16,29 +16,38 @@ namespace AJBAvalonia;
 
 public class CheckBoxGroup : Panel
 {
-    #region Avalonia Properties
+    #region Static Fields
 
-    public static readonly StyledProperty<Thickness?> CheckBoxMarginProperty = AvaloniaProperty.Register<CheckBoxGroup, Thickness?>(nameof(CheckBoxButtonMargin));
-    public static readonly StyledProperty<int> ColumnsProperty = AvaloniaProperty.Register<CheckBoxGroup, int>(nameof(Columns));
+    public static readonly StyledProperty<Thickness?> CheckBoxMarginProperty =
+        AvaloniaProperty.Register<CheckBoxGroup, Thickness?>(nameof(CheckBoxButtonMargin));
 
-    public static readonly StyledProperty<int> FirstColumnProperty = AvaloniaProperty.Register<CheckBoxGroup, int>(nameof(FirstColumn));
+    public static readonly StyledProperty<int> ColumnsProperty =
+        AvaloniaProperty.Register<CheckBoxGroup, int>(nameof(Columns));
+
+    public static readonly StyledProperty<int> FirstColumnProperty =
+        AvaloniaProperty.Register<CheckBoxGroup, int>(nameof(FirstColumn));
 
     public static readonly DirectProperty<CheckBoxGroup, string?> ItemListProperty =
-        AvaloniaProperty.RegisterDirect<CheckBoxGroup, string?>(nameof(ItemList), o => o.ItemList, (o, v) => o.ItemList = v);
+        AvaloniaProperty.RegisterDirect<CheckBoxGroup, string?>(nameof(ItemList), o => o.ItemList,
+            (o, v) => o.ItemList = v);
 
     public static readonly DirectProperty<CheckBoxGroup, GroupOrientation> OrientationProperty =
-        AvaloniaProperty.RegisterDirect<CheckBoxGroup, GroupOrientation>(nameof(Orientation), o => o.Orientation, (o, v) => o.Orientation = v);
+        AvaloniaProperty.RegisterDirect<CheckBoxGroup, GroupOrientation>(nameof(Orientation), o => o.Orientation,
+            (o, v) => o.Orientation = v);
 
-    public static readonly StyledProperty<int> RowsProperty = AvaloniaProperty.Register<CheckBoxGroup, int>(nameof(Rows));
+    public static readonly StyledProperty<int> RowsProperty =
+        AvaloniaProperty.Register<CheckBoxGroup, int>(nameof(Rows));
 
     public static readonly StyledProperty<string?> SelectedItemValueProperty =
-        AvaloniaProperty.Register<CheckBoxGroup, string?>(nameof(SelectedItemValue), defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<CheckBoxGroup, string?>(nameof(SelectedItemValue),
+            defaultBindingMode: BindingMode.TwoWay);
 
-    public static readonly StyledProperty<int> SelectedValueProperty = AvaloniaProperty.Register<CheckBoxGroup, int>(nameof(SelectedValue), defaultBindingMode: BindingMode.TwoWay);
+    public static readonly StyledProperty<int> SelectedValueProperty =
+        AvaloniaProperty.Register<CheckBoxGroup, int>(nameof(SelectedValue), defaultBindingMode: BindingMode.TwoWay);
 
     #endregion
 
-    #region Fields
+    #region Private fields
 
     private int _columns;
 
@@ -50,7 +59,19 @@ public class CheckBoxGroup : Panel
 
     #endregion
 
-    #region Properties
+    #region Public Properties
+
+    [Category("Check Group Props")]
+    [Description("Whether the list fills vertically or horizontally")]
+    public GroupOrientation Orientation
+    {
+        get;
+        set
+        {
+            SetAndRaise(OrientationProperty, ref field, value);
+            InvalidateArrange();
+        }
+    } = GroupOrientation.Horizontal;
 
     public Thickness? CheckBoxButtonMargin
     {
@@ -70,6 +91,18 @@ public class CheckBoxGroup : Panel
         set => SetValue(FirstColumnProperty, value);
     }
 
+    public int Rows
+    {
+        get => GetValue(RowsProperty);
+        set => SetValue(RowsProperty, value);
+    }
+
+    public int SelectedValue
+    {
+        get => GetValue(SelectedValueProperty);
+        set => SetValue(SelectedValueProperty, value);
+    }
+
     [Category("Check Group Props")]
     [Description("Holds comma delimited text for checkboxes")]
     public string? ItemList
@@ -87,34 +120,10 @@ public class CheckBoxGroup : Panel
         }
     }
 
-    [Category("Check Group Props")]
-    [Description("Whether the list fills vertically or horizontally")]
-    public GroupOrientation Orientation
-    {
-        get;
-        set
-        {
-            SetAndRaise(OrientationProperty, ref field, value);
-            InvalidateArrange();
-        }
-    } = GroupOrientation.Horizontal;
-
-    public int Rows
-    {
-        get => GetValue(RowsProperty);
-        set => SetValue(RowsProperty, value);
-    }
-
     public string? SelectedItemValue
     {
         get => GetValue(SelectedItemValueProperty);
         set => SetValue(SelectedItemValueProperty, value);
-    }
-
-    public int SelectedValue
-    {
-        get => GetValue(SelectedValueProperty);
-        set => SetValue(SelectedValueProperty, value);
     }
 
     #endregion
@@ -125,13 +134,13 @@ public class CheckBoxGroup : Panel
 
     #endregion
 
-    #region Public Methods
+    #region Public methods
 
     public string? GetItemAtValue(int value)
     {
         if (value >= 0 && value < Children.Count && Children[value] is CheckBox cb)
         {
-            return (string?) cb.Content;
+            return (string?)cb.Content;
         }
 
         return null;
@@ -151,7 +160,7 @@ public class CheckBoxGroup : Panel
 
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     protected override Size ArrangeOverride(Size finalSize)
     {
@@ -226,11 +235,11 @@ public class CheckBoxGroup : Panel
         base.OnPropertyChanged(change);
         if (change.Property == SelectedItemValueProperty)
         {
-            SetItemValue((string?) change.NewValue);
+            SetItemValue((string?)change.NewValue);
         }
         else if (change.Property == SelectedValueProperty && change.NewValue != null)
         {
-            SetSelectedCheckBoxes((int) change.NewValue);
+            SetSelectedCheckBoxes((int)change.NewValue);
         }
         else if (change.Property == CheckBoxMarginProperty)
         {
@@ -240,7 +249,7 @@ public class CheckBoxGroup : Panel
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private void CbClickExecute()
     {
@@ -290,7 +299,7 @@ public class CheckBoxGroup : Panel
         var result = 0;
         for (var v = 0; v < cnt; v++)
         {
-            if (Children[v] is CheckBox {IsChecked: true})
+            if (Children[v] is CheckBox { IsChecked: true })
             {
                 result |= mask;
             }
@@ -309,7 +318,7 @@ public class CheckBoxGroup : Panel
         {
             for (var v = 0; v < cnt; v++)
             {
-                if (Children[v] is CheckBox {IsChecked: true})
+                if (Children[v] is CheckBox { IsChecked: true })
                 {
                     resultList.Add(_itemMap[v]);
                 }
@@ -327,7 +336,7 @@ public class CheckBoxGroup : Panel
 
         foreach (var s in list)
         {
-            var rb = new CheckBox {Content = s, VerticalAlignment = VerticalAlignment.Center, IsThreeState = false};
+            var rb = new CheckBox { Content = s, VerticalAlignment = VerticalAlignment.Center, IsThreeState = false };
             rb.Click += (_, _) => CbClickExecute();
             if (CheckBoxButtonMargin != null)
             {
@@ -417,7 +426,7 @@ public class CheckBoxGroup : Panel
                 switch (Orientation)
                 {
                     case GroupOrientation.Square:
-                        _rows = _columns = (int) Math.Ceiling(Math.Sqrt(itemCount));
+                        _rows = _columns = (int)Math.Ceiling(Math.Sqrt(itemCount));
                         break;
                     case GroupOrientation.Horizontal:
                         _columns = itemCount;

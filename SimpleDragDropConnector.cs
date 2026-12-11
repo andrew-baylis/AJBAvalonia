@@ -1,6 +1,6 @@
 ﻿// SimpleDragDropConnector.cs
 // Andrew Baylis
-// Created: 31/05/2026
+// 31 05 2026
 
 using Avalonia;
 using Avalonia.Controls;
@@ -33,11 +33,13 @@ public class SimpleDragDropConnector
         _verticalDragThreshold = verticalDragThreshold;
     }
 
-    #region Public properties
+    #region Public Properties
 
     public Control AssociatedObject { get; }
 
-    public string DragDropIdentifier { get; }
+    public bool IsDragSource { get; set; }
+
+    public bool IsDropTarget { get; set; }
 
     /// <summary>
     /// </summary>
@@ -53,10 +55,6 @@ public class SimpleDragDropConnector
         }
     }
 
-    public bool IsDragSource { get; set; }
-
-    public bool IsDropTarget { get; set; }
-
     /// <summary>
     /// </summary>
     public double VerticalDragThreshold
@@ -71,9 +69,101 @@ public class SimpleDragDropConnector
         }
     }
 
+    public string DragDropIdentifier { get; }
+
     #endregion
 
     #region Events
+
+    public event EventHandler<PointerPressedEventArgs>? OnAfterDrag;
+
+    public event EventHandler<PointerPressedEventArgs>? OnBeforeDrag;
+
+    public event EventHandler<DragEventArgs>? OnDragEnter;
+
+    public event EventHandler<DragEventArgs>? OnDragLeave;
+
+    public event EventHandler<DragEventArgs>? OnDragOver;
+
+    public event EventHandler<DragEventArgs>? OnDrop;
+
+    #endregion
+
+    #region Public methods
+
+    public void ConnectHandlers()
+    {
+        if (_handlersConnected)
+        {
+            return;
+        }
+
+        if (IsDragSource)
+        {
+            AssociatedObject.AddHandler(InputElement.PointerPressedEvent, AssociatedObject_PointerPressed,
+                RoutingStrategies.Tunnel | RoutingStrategies.Bubble);
+            AssociatedObject.AddHandler(InputElement.PointerReleasedEvent, AssociatedObject_PointerReleased,
+                RoutingStrategies.Tunnel | RoutingStrategies.Bubble);
+            AssociatedObject.AddHandler(InputElement.PointerMovedEvent, AssociatedObject_PointerMoved,
+                RoutingStrategies.Tunnel | RoutingStrategies.Bubble);
+            AssociatedObject.AddHandler(InputElement.PointerCaptureLostEvent, AssociatedObject_CaptureLost,
+                RoutingStrategies.Tunnel | RoutingStrategies.Bubble);
+        }
+
+        if (IsDropTarget)
+        {
+            DragDrop.SetAllowDrop(AssociatedObject, true);
+
+            AssociatedObject.AddHandler(DragDrop.DragEnterEvent, DragEnter);
+            AssociatedObject.AddHandler(DragDrop.DragLeaveEvent, DragLeave);
+            AssociatedObject.AddHandler(DragDrop.DragOverEvent, DragOver);
+            AssociatedObject.AddHandler(DragDrop.DropEvent, Drop);
+        }
+
+        _handlersConnected = true;
+    }
+
+    public void DisconnectHandlers()
+    {
+        if (!_handlersConnected)
+        {
+            return;
+        }
+
+        if (IsDragSource)
+        {
+            AssociatedObject.RemoveHandler(InputElement.PointerPressedEvent, AssociatedObject_PointerPressed);
+            AssociatedObject.RemoveHandler(InputElement.PointerReleasedEvent, AssociatedObject_PointerReleased);
+            AssociatedObject.RemoveHandler(InputElement.PointerMovedEvent, AssociatedObject_PointerMoved);
+            AssociatedObject.RemoveHandler(InputElement.PointerCaptureLostEvent, AssociatedObject_CaptureLost);
+        }
+
+        if (IsDropTarget)
+        {
+            DragDrop.SetAllowDrop(AssociatedObject, false);
+
+            AssociatedObject.RemoveHandler(DragDrop.DragEnterEvent, DragEnter);
+            AssociatedObject.RemoveHandler(DragDrop.DragLeaveEvent, DragLeave);
+            AssociatedObject.RemoveHandler(DragDrop.DragOverEvent, DragOver);
+            AssociatedObject.RemoveHandler(DragDrop.DropEvent, Drop);
+        }
+
+        _handlersConnected = false;
+    }
+
+    public bool IsDragSourceChild(DragEventArgs args)
+    {
+        if (args.Source is Visual visual)
+        {
+            return IsSourceChild(visual);
+        }
+
+        return false;
+    }
+
+    #endregion
+
+    #region Protected methods
 
     protected void AssociatedObject_CaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
@@ -164,95 +254,9 @@ public class SimpleDragDropConnector
         OnDrop?.Invoke(sender, e);
     }
 
-    public event EventHandler<PointerPressedEventArgs>? OnAfterDrag;
-
-    public event EventHandler<PointerPressedEventArgs>? OnBeforeDrag;
-
-    public event EventHandler<DragEventArgs>? OnDragEnter;
-
-    public event EventHandler<DragEventArgs>? OnDragLeave;
-
-    public event EventHandler<DragEventArgs>? OnDragOver;
-
-    public event EventHandler<DragEventArgs>? OnDrop;
-
     #endregion
 
-    #region Public members
-
-    public void ConnectHandlers()
-    {
-        if (_handlersConnected)
-        {
-            return;
-        }
-
-        if (IsDragSource)
-        {
-            AssociatedObject.AddHandler(InputElement.PointerPressedEvent, AssociatedObject_PointerPressed,
-                RoutingStrategies.Tunnel | RoutingStrategies.Bubble);
-            AssociatedObject.AddHandler(InputElement.PointerReleasedEvent, AssociatedObject_PointerReleased,
-                RoutingStrategies.Tunnel | RoutingStrategies.Bubble);
-            AssociatedObject.AddHandler(InputElement.PointerMovedEvent, AssociatedObject_PointerMoved,
-                RoutingStrategies.Tunnel | RoutingStrategies.Bubble);
-            AssociatedObject.AddHandler(InputElement.PointerCaptureLostEvent, AssociatedObject_CaptureLost,
-                RoutingStrategies.Tunnel | RoutingStrategies.Bubble);
-        }
-
-        if (IsDropTarget)
-        {
-            DragDrop.SetAllowDrop(AssociatedObject, true);
-
-            AssociatedObject.AddHandler(DragDrop.DragEnterEvent, DragEnter);
-            AssociatedObject.AddHandler(DragDrop.DragLeaveEvent, DragLeave);
-            AssociatedObject.AddHandler(DragDrop.DragOverEvent, DragOver);
-            AssociatedObject.AddHandler(DragDrop.DropEvent, Drop);
-        }
-
-        _handlersConnected = true;
-    }
-
-    public void DisconnectHandlers()
-    {
-        if (!_handlersConnected)
-        {
-            return;
-        }
-
-        if (IsDragSource)
-        {
-            AssociatedObject.RemoveHandler(InputElement.PointerPressedEvent, AssociatedObject_PointerPressed);
-            AssociatedObject.RemoveHandler(InputElement.PointerReleasedEvent, AssociatedObject_PointerReleased);
-            AssociatedObject.RemoveHandler(InputElement.PointerMovedEvent, AssociatedObject_PointerMoved);
-            AssociatedObject.RemoveHandler(InputElement.PointerCaptureLostEvent, AssociatedObject_CaptureLost);
-        }
-
-        if (IsDropTarget)
-        {
-            DragDrop.SetAllowDrop(AssociatedObject, false);
-
-            AssociatedObject.RemoveHandler(DragDrop.DragEnterEvent, DragEnter);
-            AssociatedObject.RemoveHandler(DragDrop.DragLeaveEvent, DragLeave);
-            AssociatedObject.RemoveHandler(DragDrop.DragOverEvent, DragOver);
-            AssociatedObject.RemoveHandler(DragDrop.DropEvent, Drop);
-        }
-
-        _handlersConnected = false;
-    }
-
-    public bool IsDragSourceChild(DragEventArgs args)
-    {
-        if (args.Source is Visual visual)
-        {
-            return IsSourceChild(visual);
-        }
-
-        return false;
-    }
-
-    #endregion
-
-    #region Private members
+    #region Private methods
 
     private async Task DoDragDropAsync(PointerPressedEventArgs e, IDataTransfer data)
     {

@@ -1,6 +1,6 @@
 ﻿// ExDataTransfer.cs
-//  Andrew Baylis
-//  Created: 17/03/2026
+// Andrew Baylis
+// 14 07 2026
 
 #region using
 
@@ -14,12 +14,30 @@ namespace AJBAvalonia.DragDropInternal;
 
 internal class ExDataTransfer : IDataTransfer
 {
-    #region Fields
+    #region Private fields
 
     private readonly List<CustomDataTransferItem> _items = [];
     private DataFormat[]? _formats;
 
     #endregion
+
+    #region Public Properties
+
+    /// <inheritdoc cref="IDataTransferItem.Formats" />
+    public IReadOnlyList<DataFormat> Formats
+    {
+        get
+        {
+            return _formats ??= GetFormatsCore();
+
+            DataFormat[] GetFormatsCore()
+            {
+                return _items.SelectMany(item => item.Formats).Distinct().ToArray();
+            }
+        }
+    }
+
+    public IReadOnlyList<IDataTransferItem> Items => _items;
 
     public object? AssociatedObject { get; internal set; }
 
@@ -27,7 +45,9 @@ internal class ExDataTransfer : IDataTransfer
 
     public object? SourceDataContext { get; internal set; }
 
-    #region Public Methods
+    #endregion
+
+    #region Public methods
 
     public void Add(CustomDataTransferItem item)
     {
@@ -155,23 +175,7 @@ internal class ExDataTransfer : IDataTransfer
 
     #endregion
 
-    #region IDataTransfer Members
-
-    /// <inheritdoc cref="IDataTransferItem.Formats" />
-    public IReadOnlyList<DataFormat> Formats
-    {
-        get
-        {
-            return _formats ??= GetFormatsCore();
-
-            DataFormat[] GetFormatsCore()
-            {
-                return _items.SelectMany(item => item.Formats).Distinct().ToArray();
-            }
-        }
-    }
-
-    public IReadOnlyList<IDataTransferItem> Items => _items;
+    #region IDisposable interface
 
     public void Dispose()
     {
@@ -189,15 +193,17 @@ public class CustomDataTransferItem : IDataTransferItem
         Formats = [Format];
     }
 
-    #region Properties
-
-    public object Data { get; }
+    #region Public Properties
 
     public DataFormat Format { get; }
 
+    public IReadOnlyList<DataFormat> Formats { get; }
+
+    public object Data { get; }
+
     #endregion
 
-    #region Static Methods
+    #region Public methods
 
     public static CustomDataTransferItem Create<T>(string identifier, T data) where T : notnull
     {
@@ -207,9 +213,7 @@ public class CustomDataTransferItem : IDataTransferItem
 
     #endregion
 
-    #region IDataTransferItem Members
-
-    public IReadOnlyList<DataFormat> Formats { get; }
+    #region IDataTransferItem interface
 
     public object? TryGetRaw(DataFormat format)
     {

@@ -1,6 +1,6 @@
 ﻿// MultiSelectDisplay.cs
-//  Andrew Baylis
-//  Created: 29/11/2025
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
@@ -24,7 +24,7 @@ using Avalonia.Metadata;
 namespace AJBAvalonia;
 
 /// <summary>
-/// Specifies how selected items are displayed in the check combo box.
+///     Specifies how selected items are displayed in the check combo box.
 /// </summary>
 public enum MultiSelectDisplayTypeEnum
 {
@@ -37,11 +37,13 @@ public enum MultiSelectDisplayTypeEnum
 
 public class MultiSelectDisplay : TemplatedControl
 {
-    #region Avalonia Properties
+    #region Static Fields
 
-    public static readonly StyledProperty<IBrush?> DisplayItemBackgroundProperty = AvaloniaProperty.Register<MultiSelectDisplay, IBrush?>(nameof(DisplayItemBackground));
+    public static readonly StyledProperty<IBrush?> DisplayItemBackgroundProperty =
+        AvaloniaProperty.Register<MultiSelectDisplay, IBrush?>(nameof(DisplayItemBackground));
 
-    public static readonly StyledProperty<IBrush?> DisplayItemBorderBrushProperty = AvaloniaProperty.Register<MultiSelectDisplay, IBrush?>(nameof(DisplayItemBorderBrush));
+    public static readonly StyledProperty<IBrush?> DisplayItemBorderBrushProperty =
+        AvaloniaProperty.Register<MultiSelectDisplay, IBrush?>(nameof(DisplayItemBorderBrush));
 
     public static readonly StyledProperty<Thickness> DisplayItemBorderThicknessProperty =
         AvaloniaProperty.Register<MultiSelectDisplay, Thickness>(nameof(DisplayItemBorderThickness));
@@ -49,55 +51,68 @@ public class MultiSelectDisplay : TemplatedControl
     public static readonly StyledProperty<CornerRadius> DisplayItemCornerRadiusProperty =
         AvaloniaProperty.Register<MultiSelectDisplay, CornerRadius>(nameof(DisplayItemCornerRadius));
 
-    public static readonly DirectProperty<MultiSelectDisplay, MultiSelectDisplayTypeEnum> DisplayItemDisplayTypeProperty =
-        AvaloniaProperty.RegisterDirect<MultiSelectDisplay, MultiSelectDisplayTypeEnum>(nameof(DisplayItemDisplayType),
-                                                                                                o => o.DisplayItemDisplayType,
-                                                                                                (o, v) => o.DisplayItemDisplayType = v);
+    public static readonly DirectProperty<MultiSelectDisplay, MultiSelectDisplayTypeEnum>
+        DisplayItemDisplayTypeProperty =
+            AvaloniaProperty.RegisterDirect<MultiSelectDisplay, MultiSelectDisplayTypeEnum>(
+                nameof(DisplayItemDisplayType), o => o.DisplayItemDisplayType, (o, v) => o.DisplayItemDisplayType = v);
 
     public static readonly DirectProperty<MultiSelectDisplay, Thickness> DisplayItemMarginProperty =
-        AvaloniaProperty.RegisterDirect<MultiSelectDisplay, Thickness>(nameof(DisplayItemMargin), o => o.DisplayItemMargin, (o, v) => o.DisplayItemMargin = v);
+        AvaloniaProperty.RegisterDirect<MultiSelectDisplay, Thickness>(nameof(DisplayItemMargin),
+            o => o.DisplayItemMargin, (o, v) => o.DisplayItemMargin = v);
 
-    public static readonly StyledProperty<BindingBase?> DisplayMemberBindingProperty = AvaloniaProperty.Register<MultiSelectDisplay, BindingBase?>(nameof(DisplayMemberBinding));
+    public static readonly StyledProperty<BindingBase?> DisplayMemberBindingProperty =
+        AvaloniaProperty.Register<MultiSelectDisplay, BindingBase?>(nameof(DisplayMemberBinding));
 
-    public static readonly StyledProperty<string?> DisplayTextFormatStringProperty = AvaloniaProperty.Register<MultiSelectDisplay, string?>(nameof(DisplayTextFormatString));
+    public static readonly StyledProperty<string?> DisplayTextFormatStringProperty =
+        AvaloniaProperty.Register<MultiSelectDisplay, string?>(nameof(DisplayTextFormatString));
 
-    public static readonly StyledProperty<string?> DisplayTextProperty = AvaloniaProperty.Register<MultiSelectDisplay, string?>(nameof(DisplayText));
+    public static readonly StyledProperty<string?> DisplayTextProperty =
+        AvaloniaProperty.Register<MultiSelectDisplay, string?>(nameof(DisplayText));
 
     public static readonly DirectProperty<MultiSelectDisplay, HorizontalAlignment> HorizontalContentAlignmentProperty =
         AvaloniaProperty.RegisterDirect<MultiSelectDisplay, HorizontalAlignment>(nameof(HorizontalContentAlignment),
-                                                                                 o => o.HorizontalContentAlignment,
-                                                                                 (o, v) => o.HorizontalContentAlignment = v);
+            o => o.HorizontalContentAlignment, (o, v) => o.HorizontalContentAlignment = v);
 
     public static readonly DirectProperty<MultiSelectDisplay, int> ItemCountProperty =
-        AvaloniaProperty.RegisterDirect<MultiSelectDisplay, int>(nameof(ItemCount), o => o.ItemCount, (o, v) => o.ItemCount = v);
+        AvaloniaProperty.RegisterDirect<MultiSelectDisplay, int>(nameof(ItemCount), o => o.ItemCount,
+            (o, v) => o.ItemCount = v);
 
-    public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty = AvaloniaProperty.Register<MultiSelectDisplay, IEnumerable?>(nameof(ItemsSource));
+    public static readonly StyledProperty<IDataTemplate?> ItemTemplateProperty =
+        AvaloniaProperty.Register<MultiSelectDisplay, IDataTemplate?>(nameof(ItemTemplate));
 
-    public static readonly StyledProperty<IDataTemplate?> ItemTemplateProperty = AvaloniaProperty.Register<MultiSelectDisplay, IDataTemplate?>(nameof(ItemTemplate));
+    public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =
+        AvaloniaProperty.Register<MultiSelectDisplay, IEnumerable?>(nameof(ItemsSource));
 
     public static readonly DirectProperty<MultiSelectDisplay, int> MaxItemsBeforeDisplayTextProperty =
-        AvaloniaProperty.RegisterDirect<MultiSelectDisplay, int>(nameof(MaxItemsBeforeDisplayText), o => o.MaxItemsBeforeDisplayText, (o, v) => o.MaxItemsBeforeDisplayText = v);
+        AvaloniaProperty.RegisterDirect<MultiSelectDisplay, int>(nameof(MaxItemsBeforeDisplayText),
+            o => o.MaxItemsBeforeDisplayText, (o, v) => o.MaxItemsBeforeDisplayText = v);
 
-    public static readonly StyledProperty<FontStyle> PlaceholderFontStyleProperty = AvaloniaProperty.Register<MultiSelectDisplay, FontStyle>(nameof(PlaceholderFontStyle));
+    public static readonly StyledProperty<FontStyle> PlaceholderFontStyleProperty =
+        AvaloniaProperty.Register<MultiSelectDisplay, FontStyle>(nameof(PlaceholderFontStyle));
 
     public static readonly DirectProperty<MultiSelectDisplay, IBrush?> PlaceholderForegroundProperty =
-        AvaloniaProperty.RegisterDirect<MultiSelectDisplay, IBrush?>(nameof(PlaceholderForeground), o => o.PlaceholderForeground, (o, v) => o.PlaceholderForeground = v);
+        AvaloniaProperty.RegisterDirect<MultiSelectDisplay, IBrush?>(nameof(PlaceholderForeground),
+            o => o.PlaceholderForeground, (o, v) => o.PlaceholderForeground = v);
 
-    public static readonly StyledProperty<string?> PlaceholderTextProperty = AvaloniaProperty.Register<MultiSelectDisplay, string?>(nameof(PlaceholderText));
+    public static readonly StyledProperty<string?> PlaceholderTextProperty =
+        AvaloniaProperty.Register<MultiSelectDisplay, string?>(nameof(PlaceholderText));
 
     public static readonly DirectProperty<MultiSelectDisplay, bool> ShowDisplayTextProperty =
         AvaloniaProperty.RegisterDirect<MultiSelectDisplay, bool>(nameof(ShowDisplayText), o => o.ShowDisplayText);
 
     public static readonly DirectProperty<MultiSelectDisplay, VerticalAlignment> VerticalContentAlignmentProperty =
         AvaloniaProperty.RegisterDirect<MultiSelectDisplay, VerticalAlignment>(nameof(VerticalContentAlignment),
-                                                                               o => o.VerticalContentAlignment,
-                                                                               (o, v) => o.VerticalContentAlignment = v);
+            o => o.VerticalContentAlignment, (o, v) => o.VerticalContentAlignment = v);
 
     #endregion
 
-    #region Fields
+    #region Static Fields
 
     private const string _displaytextFormat = "{0} items";
+
+    #endregion
+
+    #region Private fields
 
     private MultiSelectDisplayTypeEnum _displayItemDisplayType = MultiSelectDisplayTypeEnum.SelectedItems;
 
@@ -119,7 +134,36 @@ public class MultiSelectDisplay : TemplatedControl
 
     #endregion
 
-    #region Properties
+    #region Public Properties
+
+    /// <summary>
+    ///     Gets or sets the binding used to display item members.
+    /// </summary>
+    [AssignBinding]
+    [InheritDataTypeFromItems(nameof(ItemsSource), AncestorType = typeof(MultiSelectDisplay))]
+    public BindingBase? DisplayMemberBinding
+    {
+        get => GetValue(DisplayMemberBindingProperty);
+        set => SetValue(DisplayMemberBindingProperty, value);
+    }
+
+    public CornerRadius DisplayItemCornerRadius
+    {
+        get => GetValue(DisplayItemCornerRadiusProperty);
+        set => SetValue(DisplayItemCornerRadiusProperty, value);
+    }
+
+    public FontStyle PlaceholderFontStyle
+    {
+        get => GetValue(PlaceholderFontStyleProperty);
+        set => SetValue(PlaceholderFontStyleProperty, value);
+    }
+
+    public HorizontalAlignment HorizontalContentAlignment
+    {
+        get => _horizontalContentAlignment;
+        set => SetAndRaise(HorizontalContentAlignmentProperty, ref _horizontalContentAlignment, value);
+    }
 
     public IBrush? DisplayItemBackground
     {
@@ -133,16 +177,22 @@ public class MultiSelectDisplay : TemplatedControl
         set => SetValue(DisplayItemBorderBrushProperty, value);
     }
 
-    public Thickness DisplayItemBorderThickness
+    public IBrush? PlaceholderForeground
     {
-        get => GetValue(DisplayItemBorderThicknessProperty);
-        set => SetValue(DisplayItemBorderThicknessProperty, value);
+        get => _placeholderForeground;
+        set => SetAndRaise(PlaceholderForegroundProperty, ref _placeholderForeground, value);
     }
 
-    public CornerRadius DisplayItemCornerRadius
+    public IDataTemplate? ItemTemplate
     {
-        get => GetValue(DisplayItemCornerRadiusProperty);
-        set => SetValue(DisplayItemCornerRadiusProperty, value);
+        get => GetValue(ItemTemplateProperty);
+        set => SetValue(ItemTemplateProperty, value);
+    }
+
+    public IEnumerable? ItemsSource
+    {
+        get => GetValue(ItemsSourceProperty);
+        set => SetValue(ItemsSourceProperty, value);
     }
 
     public MultiSelectDisplayTypeEnum DisplayItemDisplayType
@@ -151,21 +201,40 @@ public class MultiSelectDisplay : TemplatedControl
         set => SetAndRaise(DisplayItemDisplayTypeProperty, ref _displayItemDisplayType, value);
     }
 
+    public Thickness DisplayItemBorderThickness
+    {
+        get => GetValue(DisplayItemBorderThicknessProperty);
+        set => SetValue(DisplayItemBorderThicknessProperty, value);
+    }
+
     public Thickness DisplayItemMargin
     {
         get => _displayItemMargin;
         set => SetAndRaise(DisplayItemMarginProperty, ref _displayItemMargin, value);
     }
 
-    /// <summary>
-    ///     Gets or sets the binding used to display item members.
-    /// </summary>
-    [AssignBinding]
-    [InheritDataTypeFromItems(nameof(ItemsSource), AncestorType = typeof(MultiSelectDisplay))]
-    public BindingBase? DisplayMemberBinding
+    public VerticalAlignment VerticalContentAlignment
     {
-        get => GetValue(DisplayMemberBindingProperty);
-        set => SetValue(DisplayMemberBindingProperty, value);
+        get => _verticalContentAlignment;
+        set => SetAndRaise(VerticalContentAlignmentProperty, ref _verticalContentAlignment, value);
+    }
+
+    public bool ShowDisplayText
+    {
+        get => _showDisplayText;
+        private set => SetAndRaise(ShowDisplayTextProperty, ref _showDisplayText, value);
+    }
+
+    public int ItemCount
+    {
+        get => _itemCount;
+        set => SetAndRaise(ItemCountProperty, ref _itemCount, value);
+    }
+
+    public int MaxItemsBeforeDisplayText
+    {
+        get => _maxItemsBeforeDisplayText;
+        set => SetAndRaise(MaxItemsBeforeDisplayTextProperty, ref _maxItemsBeforeDisplayText, value);
     }
 
     public string? DisplayText
@@ -180,69 +249,15 @@ public class MultiSelectDisplay : TemplatedControl
         set => SetValue(DisplayTextFormatStringProperty, value);
     }
 
-    public HorizontalAlignment HorizontalContentAlignment
-    {
-        get => _horizontalContentAlignment;
-        set => SetAndRaise(HorizontalContentAlignmentProperty, ref _horizontalContentAlignment, value);
-    }
-
-    public int ItemCount
-    {
-        get => _itemCount;
-        set => SetAndRaise(ItemCountProperty, ref _itemCount, value);
-    }
-
-    public IEnumerable? ItemsSource
-    {
-        get => GetValue(ItemsSourceProperty);
-        set => SetValue(ItemsSourceProperty, value);
-    }
-
-    public IDataTemplate? ItemTemplate
-    {
-        get => GetValue(ItemTemplateProperty);
-        set => SetValue(ItemTemplateProperty, value);
-    }
-
-    public int MaxItemsBeforeDisplayText
-    {
-        get => _maxItemsBeforeDisplayText;
-        set => SetAndRaise(MaxItemsBeforeDisplayTextProperty, ref _maxItemsBeforeDisplayText, value);
-    }
-
-    public FontStyle PlaceholderFontStyle
-    {
-        get => GetValue(PlaceholderFontStyleProperty);
-        set => SetValue(PlaceholderFontStyleProperty, value);
-    }
-
-    public IBrush? PlaceholderForeground
-    {
-        get => _placeholderForeground;
-        set => SetAndRaise(PlaceholderForegroundProperty, ref _placeholderForeground, value);
-    }
-
     public string? PlaceholderText
     {
         get => GetValue(PlaceholderTextProperty);
         set => SetValue(PlaceholderTextProperty, value);
     }
 
-    public bool ShowDisplayText
-    {
-        get => _showDisplayText;
-        private set => SetAndRaise(ShowDisplayTextProperty, ref _showDisplayText, value);
-    }
-
-    public VerticalAlignment VerticalContentAlignment
-    {
-        get => _verticalContentAlignment;
-        set => SetAndRaise(VerticalContentAlignmentProperty, ref _verticalContentAlignment, value);
-    }
-
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -302,7 +317,7 @@ public class MultiSelectDisplay : TemplatedControl
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private IDataTemplate? GetDisplayItemsTemplate()
     {
@@ -313,10 +328,18 @@ public class MultiSelectDisplay : TemplatedControl
 
         return new FuncDataTemplate<object>((_, _) =>
         {
-            var border = new Border {BorderBrush = DisplayItemBorderBrush, Background = DisplayItemBackground, CornerRadius = DisplayItemCornerRadius, Margin = DisplayItemMargin};
+            var border = new Border
+            {
+                BorderBrush = DisplayItemBorderBrush,
+                Background = DisplayItemBackground,
+                CornerRadius = DisplayItemCornerRadius,
+                Margin = DisplayItemMargin
+            };
             var contentPresenter = new ContentControl
             {
-                VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(5, 2)
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                Margin = new Thickness(5, 2)
             };
             contentPresenter[!ContentPresenter.ContentProperty] = new ReflectionBinding();
             contentPresenter.ContentTemplate = GetEffectiveItemTemplate();
@@ -334,10 +357,11 @@ public class MultiSelectDisplay : TemplatedControl
 
         if (DisplayMemberBinding is { } binding)
         {
-            return new FuncDataTemplate<object>((_, _) => new TextBlock {[!TextBlock.TextProperty] = binding});
+            return new FuncDataTemplate<object>((_, _) => new TextBlock { [!TextBlock.TextProperty] = binding });
         }
 
-        return new FuncDataTemplate<object>((_, _) => new TextBlock {[!TextBlock.TextProperty] = new ReflectionBinding()});
+        return new FuncDataTemplate<object>((_, _) =>
+            new TextBlock { [!TextBlock.TextProperty] = new ReflectionBinding() });
     }
 
     private void ItemsSource_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -362,7 +386,8 @@ public class MultiSelectDisplay : TemplatedControl
             if (MaxItemsBeforeDisplayText > 0 && ItemCount > MaxItemsBeforeDisplayText)
             {
                 ShowDisplayText = true;
-                DisplayText = string.Format(CultureInfo.CurrentCulture, DisplayTextFormatString ?? _displaytextFormat, ItemCount);
+                DisplayText = string.Format(CultureInfo.CurrentCulture, DisplayTextFormatString ?? _displaytextFormat,
+                    ItemCount);
             }
             else
             {
@@ -372,7 +397,9 @@ public class MultiSelectDisplay : TemplatedControl
         else
         {
             ShowDisplayText = true;
-            DisplayText = ItemCount > 0 ? string.Format(CultureInfo.CurrentCulture, DisplayTextFormatString ?? _displaytextFormat, ItemCount) : null;
+            DisplayText = ItemCount > 0
+                ? string.Format(CultureInfo.CurrentCulture, DisplayTextFormatString ?? _displaytextFormat, ItemCount)
+                : null;
         }
     }
 

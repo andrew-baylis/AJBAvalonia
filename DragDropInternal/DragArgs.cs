@@ -1,6 +1,6 @@
 ﻿// DragArgs.cs
-//  Andrew Baylis
-//  Created: 20/01/2024
+// Andrew Baylis
+// 14 07 2026
 
 #region using
 
@@ -23,7 +23,9 @@ internal class DragArgs : RoutedEventArgs
         Data = data;
     }
 
-    #region Properties
+    #region Public Properties
+
+    public Control? SourceItem { get; }
 
     public IDataTransfer Data { get; }
 
@@ -31,11 +33,9 @@ internal class DragArgs : RoutedEventArgs
 
     public object? SourceData { get; }
 
-    public Control? SourceItem { get; }
-
     #endregion
 
-    #region Public Methods
+    #region Public methods
 
     public Point GetPosition(Visual? relativeTo)
     {

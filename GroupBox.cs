@@ -1,6 +1,6 @@
 ﻿// GroupBox.cs
 // Andrew Baylis
-//  Created: 20/01/2024
+// 02 05 2026
 
 #region using
 
@@ -18,12 +18,13 @@ namespace AJBAvalonia;
 /// </summary>
 public class GroupBox : HeaderedContentControl
 {
-    #region Fields
+    #region Static Fields
 
     /// <summary>
     ///     Identifies the HeaderBackground styled property.
     /// </summary>
-    public static readonly StyledProperty<IBrush?> HeaderBackgroundProperty = AvaloniaProperty.Register<GroupBox, IBrush?>(nameof(HeaderBackground));
+    public static readonly StyledProperty<IBrush?> HeaderBackgroundProperty =
+        AvaloniaProperty.Register<GroupBox, IBrush?>(nameof(HeaderBackground));
 
     #endregion
 
@@ -33,10 +34,11 @@ public class GroupBox : HeaderedContentControl
     static GroupBox()
     {
         FocusableProperty.OverrideMetadata<GroupBox>(new StyledPropertyMetadata<bool>(false));
-        KeyboardNavigation.TabNavigationProperty.OverrideMetadata<GroupBox>(new StyledPropertyMetadata<KeyboardNavigationMode>(KeyboardNavigationMode.None));
+        KeyboardNavigation.TabNavigationProperty.OverrideMetadata<GroupBox>(
+            new StyledPropertyMetadata<KeyboardNavigationMode>(KeyboardNavigationMode.None));
     }
 
-    #region Properties
+    #region Public Properties
 
     /// <summary>
     ///     Gets or sets the brush used for the header background.

@@ -1,6 +1,6 @@
 ﻿// MinimalDragDrop.cs
 // Andrew Baylis
-// Created: 14/07/2026
+// 14 07 2026
 
 using Avalonia;
 using Avalonia.Controls;
@@ -12,7 +12,7 @@ namespace AJBAvalonia.DragDropInternal;
 
 internal class MinimalDragDrop
 {
-    #region Static Protected
+    #region Static Fields
 
     protected const string SourceControlItem = "SourceControlItem";
 
@@ -38,13 +38,13 @@ internal class MinimalDragDrop
         _target.DetachedFromVisualTree += TargetOnDetachedFromVisualTree;
     }
 
-    #region Public properties
-
-    public double HorizontalDragThreshold { get; set; } = 4d;
+    #region Public Properties
 
     public bool IsDragSource { get; set; }
 
     public bool IsDropTarget { get; set; }
+
+    public double HorizontalDragThreshold { get; set; } = 4d;
 
     public double VerticalDragThreshold { get; set; } = 4d;
 
@@ -65,6 +65,133 @@ internal class MinimalDragDrop
     public event EventHandler<DragDropArgs>? OnDragOver;
 
     public event EventHandler<DragDropArgs>? OnDrop;
+
+    #endregion
+
+    #region Public methods
+
+    public static Control? GetSourceControlItem(DragEventArgs e)
+    {
+        if (e.DataTransfer is ExDataTransfer customTransfer)
+        {
+            return customTransfer.GetDataByIdentifier<Control>(SourceControlItem);
+        }
+
+        return null;
+        // return e.DataTransfer.GetLocalObject(SourceControlItem) as Control;
+    }
+
+    public static Control? GetSourceControlItem(DragDropArgs e)
+    {
+        return GetSourceControlItem(e.DragEvent);
+    }
+
+    public static object? GetSourceDataContext(DragEventArgs e)
+    {
+        if (e.DataTransfer is ExDataTransfer customTransfer)
+        {
+            return customTransfer.GetDataByIdentifier<Control>(SourceDataContext);
+        }
+
+        return null;
+        //return e.DataTransfer.GetLocalObject(SourceDataContext);
+    }
+
+    public static object? GetSourceDataContext(DragDropArgs e)
+    {
+        return GetSourceDataContext(e.DragEvent);
+    }
+
+    #endregion
+
+    #region Protected methods
+
+    protected virtual bool DoAllowDragStart(PointerPressedEventArgs e)
+    {
+        if (OnAllowDrag != null)
+        {
+            var args = new DragAllowArgs(e);
+            OnAllowDrag.Invoke(this, args);
+            return args.Allow;
+        }
+
+        return true;
+    }
+
+    protected void DragEnter(object? sender, DragEventArgs e)
+    {
+        var args = MakeDragDropArgs(e);
+        OnDragEnter?.Invoke(sender, args);
+    }
+
+    protected void DragLeave(object? sender, DragEventArgs e)
+    {
+        var args = MakeDragDropArgs(e);
+        OnDragLeave?.Invoke(sender, args);
+    }
+
+    protected void DragOver(object? sender, DragEventArgs e)
+    {
+        var args = MakeDragDropArgs(e);
+        OnDragOver?.Invoke(sender, args);
+    }
+
+    protected void Drop(object? sender, DragEventArgs e)
+    {
+        var args = MakeDragDropArgs(e);
+        OnDrop?.Invoke(sender, args);
+    }
+
+    protected Control? GetSourceControlItem(PointerPressedEventArgs e)
+    {
+        return _target;
+    }
+
+    protected virtual object? GetSourceData(Control? sourceItem)
+    {
+        return sourceItem?.DataContext;
+    }
+
+    protected Control? GetTargetControlItem(DragEventArgs e)
+    {
+        return _target;
+    }
+
+    protected virtual object? GetTargetData(Control? targetItem)
+    {
+        return targetItem?.DataContext;
+    }
+
+    protected virtual DragArgs MakeDragArgs(PointerPressedEventArgs e, IDataTransfer data)
+    {
+        var sourceItem = (data as ExDataTransfer)?.SourceControlItem as Control ?? GetSourceControlItem(e);
+        var sourceData = GetSourceData(sourceItem);
+        e.Source = _target;
+        return new DragArgs(sourceData, sourceItem, data, e);
+    }
+
+    protected virtual DragDropArgs MakeDragDropArgs(DragEventArgs e)
+    {
+        var targetItem = GetTargetControlItem(e);
+        var targetData = GetTargetData(targetItem);
+        var sourceItem = (e.DataTransfer as ExDataTransfer)?.SourceControlItem as Control ?? GetSourceControlItem(e);
+        var sourceData = GetSourceData(sourceItem);
+        return new DragDropArgs(sourceData, targetData, sourceItem, targetItem, e);
+    }
+
+    protected virtual ExDataTransfer MakeDragDropData(PointerPressedEventArgs e)
+    {
+        var d = new ExDataTransfer();
+
+        var srcItem = GetSourceControlItem(e);
+        d.SourceControlItem = srcItem;
+
+        d.SourceDataContext = srcItem?.DataContext;
+
+        d.AssociatedObject = _target;
+
+        return d;
+    }
 
     protected void _target_CaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
@@ -138,28 +265,34 @@ internal class MinimalDragDrop
         }
     }
 
-    protected void DragEnter(object? sender, DragEventArgs e)
+    #endregion
+
+    #region Private methods
+
+    private async Task DoDragDropAsync(PointerPressedEventArgs e, IDataTransfer data)
     {
-        var args = MakeDragDropArgs(e);
-        OnDragEnter?.Invoke(sender, args);
+        var effect = DragDropEffects.None;
+
+        effect |= DragDropEffects.Move | DragDropEffects.Copy;
+
+        await DragDrop.DoDragDropAsync(e, data, effect);
     }
 
-    protected void DragLeave(object? sender, DragEventArgs e)
+    private bool IsSourceChild(Control source)
     {
-        var args = MakeDragDropArgs(e);
-        OnDragLeave?.Invoke(sender, args);
+        Visual? p = source;
+        while (p != null && p != _target)
+        {
+            p = p.GetVisualParent();
+        }
+
+        return p != null;
     }
 
-    protected void DragOver(object? sender, DragEventArgs e)
+    private void Released()
     {
-        var args = MakeDragDropArgs(e);
-        OnDragOver?.Invoke(sender, args);
-    }
-
-    protected void Drop(object? sender, DragEventArgs e)
-    {
-        var args = MakeDragDropArgs(e);
-        OnDrop?.Invoke(sender, args);
+        _triggerEvent = null;
+        _lock = false;
     }
 
     private void TargetOnAttachedToVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
@@ -207,139 +340,6 @@ internal class MinimalDragDrop
             _target.RemoveHandler(DragDrop.DragOverEvent, DragOver);
             _target.RemoveHandler(DragDrop.DropEvent, Drop);
         }
-    }
-
-    #endregion
-
-    #region Public Methods
-
-    public static Control? GetSourceControlItem(DragEventArgs e)
-    {
-        if (e.DataTransfer is ExDataTransfer customTransfer)
-        {
-            return customTransfer.GetDataByIdentifier<Control>(SourceControlItem);
-        }
-
-        return null;
-        // return e.DataTransfer.GetLocalObject(SourceControlItem) as Control;
-    }
-
-    public static Control? GetSourceControlItem(DragDropArgs e)
-    {
-        return GetSourceControlItem(e.DragEvent);
-    }
-
-    public static object? GetSourceDataContext(DragEventArgs e)
-    {
-        if (e.DataTransfer is ExDataTransfer customTransfer)
-        {
-            return customTransfer.GetDataByIdentifier<Control>(SourceDataContext);
-        }
-
-        return null;
-        //return e.DataTransfer.GetLocalObject(SourceDataContext);
-    }
-
-    public static object? GetSourceDataContext(DragDropArgs e)
-    {
-        return GetSourceDataContext(e.DragEvent);
-    }
-
-    #endregion
-
-    #region Protected Methods
-
-    protected virtual bool DoAllowDragStart(PointerPressedEventArgs e)
-    {
-        if (OnAllowDrag != null)
-        {
-            var args = new DragAllowArgs(e);
-            OnAllowDrag.Invoke(this, args);
-            return args.Allow;
-        }
-
-        return true;
-    }
-
-    protected Control? GetSourceControlItem(PointerPressedEventArgs e)
-    {
-        return _target;
-    }
-
-    protected virtual object? GetSourceData(Control? sourceItem)
-    {
-        return sourceItem?.DataContext;
-    }
-
-    protected Control? GetTargetControlItem(DragEventArgs e)
-    {
-        return _target;
-    }
-
-    protected virtual object? GetTargetData(Control? targetItem)
-    {
-        return targetItem?.DataContext;
-    }
-
-    protected virtual DragArgs MakeDragArgs(PointerPressedEventArgs e, IDataTransfer data)
-    {
-        var sourceItem = (data as ExDataTransfer)?.SourceControlItem as Control ?? GetSourceControlItem(e);
-        var sourceData = GetSourceData(sourceItem);
-        e.Source = _target;
-        return new DragArgs(sourceData, sourceItem, data, e);
-    }
-
-    protected virtual DragDropArgs MakeDragDropArgs(DragEventArgs e)
-    {
-        var targetItem = GetTargetControlItem(e);
-        var targetData = GetTargetData(targetItem);
-        var sourceItem = (e.DataTransfer as ExDataTransfer)?.SourceControlItem as Control ?? GetSourceControlItem(e);
-        var sourceData = GetSourceData(sourceItem);
-        return new DragDropArgs(sourceData, targetData, sourceItem, targetItem, e);
-    }
-
-    protected virtual ExDataTransfer MakeDragDropData(PointerPressedEventArgs e)
-    {
-        var d = new ExDataTransfer();
-
-        var srcItem = GetSourceControlItem(e);
-        d.SourceControlItem = srcItem;
-
-        d.SourceDataContext = srcItem?.DataContext;
-
-        d.AssociatedObject = _target;
-
-        return d;
-    }
-
-    #endregion
-
-    #region Private Methods
-
-    private async Task DoDragDropAsync(PointerPressedEventArgs e, IDataTransfer data)
-    {
-        var effect = DragDropEffects.None;
-
-            effect |= DragDropEffects.Move| DragDropEffects.Copy;
-
-        await DragDrop.DoDragDropAsync(e, data, effect);
-    }
-
-    private bool IsSourceChild(Control source)
-    {
-        Visual? p = source;
-        while (p != null && p != _target)
-        {
-            p = p.GetVisualParent();
-        }
-
-        return p != null;
-    }
-
-    private void Released()
-    {
-        _triggerEvent = null;
-        _lock = false;
     }
 
     #endregion

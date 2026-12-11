@@ -1,6 +1,6 @@
-﻿// DynamicBrushExtension.cs
-//  Andrew Baylis
-//  Created: 15/06/2024
+﻿// DynamicBrushBindingExtension.cs
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
@@ -21,39 +21,52 @@ namespace AJBAvalonia;
 /// </summary>
 public class DynamicBrushBindingExtension : AvaloniaObject
 {
-    #region Avalonia Properties
+    #region Static Fields
 
-    public static readonly StyledProperty<IBrush?> BrushProperty = AvaloniaProperty.Register<DynamicBrushBindingExtension, IBrush?>(nameof(Brush));
-    public static readonly StyledProperty<Color?> ColorProperty = AvaloniaProperty.Register<DynamicBrushBindingExtension, Color?>(nameof(Color));
+    public static readonly StyledProperty<IBrush?> BrushProperty =
+        AvaloniaProperty.Register<DynamicBrushBindingExtension, IBrush?>(nameof(Brush));
 
-    public static readonly StyledProperty<double> HuePercentProperty = AvaloniaProperty.Register<DynamicBrushBindingExtension, double>(nameof(HuePercent), 100d);
-    public static readonly StyledProperty<double> LuminancePercentProperty = AvaloniaProperty.Register<DynamicBrushBindingExtension, double>(nameof(LuminancePercent), 100d);
+    public static readonly StyledProperty<Color?> ColorProperty =
+        AvaloniaProperty.Register<DynamicBrushBindingExtension, Color?>(nameof(Color));
+
+    public static readonly StyledProperty<double> HuePercentProperty =
+        AvaloniaProperty.Register<DynamicBrushBindingExtension, double>(nameof(HuePercent), 100d);
+
+    public static readonly StyledProperty<double> LuminancePercentProperty =
+        AvaloniaProperty.Register<DynamicBrushBindingExtension, double>(nameof(LuminancePercent), 100d);
 
     public static readonly DirectProperty<DynamicBrushExtension, IBrush> ModifiedBrushProperty =
         AvaloniaProperty.RegisterDirect<DynamicBrushExtension, IBrush>(nameof(ModifiedBrush), o => o.ModifiedBrush);
 
-    public static readonly StyledProperty<double> SaturationPercentProperty = AvaloniaProperty.Register<DynamicBrushBindingExtension, double>(nameof(SaturationPercent), 100d);
+    public static readonly StyledProperty<double> SaturationPercentProperty =
+        AvaloniaProperty.Register<DynamicBrushBindingExtension, double>(nameof(SaturationPercent), 100d);
 
     #endregion
 
-    #region Fields
+    #region Private fields
 
     private IBrush _modifiedBrush = new SolidColorBrush(Colors.Yellow);
 
     #endregion
 
-    #region Properties
-
-    public IBrush? Brush
-    {
-        get => GetValue(BrushProperty);
-        set => SetValue(BrushProperty, value);
-    }
+    #region Public Properties
 
     public Color? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
+    }
+
+    public IBrush ModifiedBrush
+    {
+        get => _modifiedBrush;
+        private set => SetAndRaise(ModifiedBrushProperty, ref _modifiedBrush, value);
+    }
+
+    public IBrush? Brush
+    {
+        get => GetValue(BrushProperty);
+        set => SetValue(BrushProperty, value);
     }
 
     /// <summary>
@@ -74,12 +87,6 @@ public class DynamicBrushBindingExtension : AvaloniaObject
         set => SetValue(LuminancePercentProperty, value);
     }
 
-    public IBrush ModifiedBrush
-    {
-        get => _modifiedBrush;
-        private set => SetAndRaise(ModifiedBrushProperty, ref _modifiedBrush, value);
-    }
-
     /// <summary>
     ///     Changes the saturation by the percentage. If negative, it adjusts the gap between the saturation and 1.0
     /// </summary>
@@ -91,7 +98,7 @@ public class DynamicBrushBindingExtension : AvaloniaObject
 
     #endregion
 
-    #region Public Methods
+    #region Public methods
 
     public BindingBase ProvideValue(IServiceProvider serviceProvider)
     {
@@ -101,7 +108,7 @@ public class DynamicBrushBindingExtension : AvaloniaObject
 
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -113,8 +120,8 @@ public class DynamicBrushBindingExtension : AvaloniaObject
                 Color = s.Color;
             }
         }
-        else if (change.Property == ColorProperty || change.Property == HuePercentProperty || change.Property == LuminancePercentProperty ||
-                 change.Property == SaturationPercentProperty)
+        else if (change.Property == ColorProperty || change.Property == HuePercentProperty ||
+                 change.Property == LuminancePercentProperty || change.Property == SaturationPercentProperty)
         {
             DoUpdateColor();
         }
@@ -122,7 +129,7 @@ public class DynamicBrushBindingExtension : AvaloniaObject
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private void DoUpdateColor()
     {
@@ -141,7 +148,7 @@ public class DynamicBrushBindingExtension : AvaloniaObject
         var hue = hsl.H;
         if (SaturationPercent < 0)
         {
-            saturation -= ((1 - saturation) * SaturationPercent / 100d); //- as saturationpercent is negative
+            saturation -= (1 - saturation) * SaturationPercent / 100d; //- as saturationpercent is negative
         }
         else
         {
@@ -150,7 +157,7 @@ public class DynamicBrushBindingExtension : AvaloniaObject
 
         if (HuePercent < 0)
         {
-            hue -= ((360 - hue) * HuePercent / 100d);
+            hue -= (360 - hue) * HuePercent / 100d;
         }
         else
         {
@@ -159,14 +166,15 @@ public class DynamicBrushBindingExtension : AvaloniaObject
 
         if (LuminancePercent < 0)
         {
-            luminance -= ((1 - luminance) * LuminancePercent / 100d);
+            luminance -= (1 - luminance) * LuminancePercent / 100d;
         }
         else
         {
             luminance *= LuminancePercent / 100d;
         }
 
-        var lighHSL = HslColor.FromHsl(Math.Clamp(hue, 0, 360d), Math.Clamp(saturation, 0d, 1d), Math.Clamp(luminance, 0, 1d));
+        var lighHSL = HslColor.FromHsl(Math.Clamp(hue, 0, 360d), Math.Clamp(saturation, 0d, 1d),
+            Math.Clamp(luminance, 0, 1d));
         return lighHSL.ToRgb();
     }
 

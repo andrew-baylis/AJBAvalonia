@@ -1,6 +1,6 @@
 // EditWithDropControl.axaml.cs
 // Andrew Baylis
-//  Created: 20/01/2024
+// 02 05 2026
 
 #region using
 
@@ -21,13 +21,14 @@ namespace AJBAvalonia;
 /// </remarks>
 public class EditWithDropControl : EditWithDropControlBase
 {
-    #region Fields
+    #region Static Fields
 
-    public static readonly StyledProperty<Control?> DropControlProperty = AvaloniaProperty.Register<EditWithDropControl, Control?>(nameof(DropControl));
+    public static readonly StyledProperty<Control?> DropControlProperty =
+        AvaloniaProperty.Register<EditWithDropControl, Control?>(nameof(DropControl));
 
     #endregion
 
-    #region Properties
+    #region Public Properties
 
     public Control? DropControl
     {
@@ -35,11 +36,16 @@ public class EditWithDropControl : EditWithDropControlBase
         set => SetValue(DropControlProperty, value);
     }
 
-    protected override Type StyleKeyOverride => typeof(EditWithDropControlBase); //use the template ControlTheme for the Base control
+    #endregion
+
+    #region Protected Properties
+
+    protected override Type StyleKeyOverride =>
+        typeof(EditWithDropControlBase); //use the template ControlTheme for the Base control
 
     #endregion
 
-    #region Override Methods
+    #region Protected methods
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {

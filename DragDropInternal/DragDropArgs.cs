@@ -1,6 +1,6 @@
 ﻿// DragDropArgs.cs
-//  Andrew Baylis
-//  Created: 20/01/2024
+// Andrew Baylis
+// 14 07 2026
 
 #region using
 
@@ -19,6 +19,7 @@ internal enum TargetPointerHorizontalLocationEnum
     Middle,
     Right
 }
+
 internal enum TargetPointerVerticalLocationEnum
 {
     Top,
@@ -28,7 +29,8 @@ internal enum TargetPointerVerticalLocationEnum
 
 internal class DragDropArgs : RoutedEventArgs
 {
-    public DragDropArgs(object? sourceData, object? targetData, Control? sourceItem, Control? targetItem, DragEventArgs dragEvent)
+    public DragDropArgs(object? sourceData, object? targetData, Control? sourceItem, Control? targetItem,
+        DragEventArgs dragEvent)
     {
         SourceData = sourceData;
         TargetData = targetData;
@@ -38,7 +40,11 @@ internal class DragDropArgs : RoutedEventArgs
         Source = (dragEvent.DataTransfer as ExDataTransfer)?.AssociatedObject;
     }
 
-    #region Properties
+    #region Public Properties
+
+    public Control? SourceItem { get; }
+
+    public Control? TargetItem { get; }
 
     public DragDropEffects DragEffects
     {
@@ -50,15 +56,11 @@ internal class DragDropArgs : RoutedEventArgs
 
     public object? SourceData { get; }
 
-    public Control? SourceItem { get; }
-
     public object? TargetData { get; }
-
-    public Control? TargetItem { get; }
 
     #endregion
 
-    #region Public Methods
+    #region Public methods
 
     public Point DropPositionRelativeToTargetItem()
     {

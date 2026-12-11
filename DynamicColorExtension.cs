@@ -1,6 +1,6 @@
 ﻿// DynamicColorExtension.cs
-//  Andrew Baylis
-//  Created: 20/01/2024
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
@@ -19,39 +19,52 @@ namespace AJBAvalonia;
 /// </summary>
 public class DynamicColorExtension : AvaloniaObject
 {
-    #region Avalonia Properties
+    #region Static Fields
 
-    public static readonly StyledProperty<IBrush?> BrushProperty = AvaloniaProperty.Register<DynamicColorExtension, IBrush?>(nameof(Brush));
-    public static readonly StyledProperty<Color?> ColorProperty = AvaloniaProperty.Register<DynamicColorExtension, Color?>(nameof(Color));
+    public static readonly StyledProperty<IBrush?> BrushProperty =
+        AvaloniaProperty.Register<DynamicColorExtension, IBrush?>(nameof(Brush));
 
-    public static readonly StyledProperty<double> HuePercentProperty = AvaloniaProperty.Register<DynamicColorExtension, double>(nameof(HuePercent), 100d);
-    public static readonly StyledProperty<double> LuminancePercentProperty = AvaloniaProperty.Register<DynamicColorExtension, double>(nameof(LuminancePercent), 100d);
+    public static readonly StyledProperty<Color?> ColorProperty =
+        AvaloniaProperty.Register<DynamicColorExtension, Color?>(nameof(Color));
+
+    public static readonly StyledProperty<double> HuePercentProperty =
+        AvaloniaProperty.Register<DynamicColorExtension, double>(nameof(HuePercent), 100d);
+
+    public static readonly StyledProperty<double> LuminancePercentProperty =
+        AvaloniaProperty.Register<DynamicColorExtension, double>(nameof(LuminancePercent), 100d);
 
     public static readonly DirectProperty<DynamicColorExtension, Color> ModifiedColorProperty =
         AvaloniaProperty.RegisterDirect<DynamicColorExtension, Color>(nameof(ModifiedColor), o => o.ModifiedColor);
 
-    public static readonly StyledProperty<double> SaturationPercentProperty = AvaloniaProperty.Register<DynamicColorExtension, double>(nameof(SaturationPercent), 100d);
+    public static readonly StyledProperty<double> SaturationPercentProperty =
+        AvaloniaProperty.Register<DynamicColorExtension, double>(nameof(SaturationPercent), 100d);
 
     #endregion
 
-    #region Fields
+    #region Private fields
 
     private Color _modifiedColor = Colors.Black;
 
     #endregion
 
-    #region Properties
+    #region Public Properties
 
-    public IBrush? Brush
+    public Color ModifiedColor
     {
-        get => GetValue(BrushProperty);
-        set => SetValue(BrushProperty, value);
+        get => _modifiedColor;
+        private set => SetAndRaise(ModifiedColorProperty, ref _modifiedColor, value);
     }
 
     public Color? Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
+    }
+
+    public IBrush? Brush
+    {
+        get => GetValue(BrushProperty);
+        set => SetValue(BrushProperty, value);
     }
 
     /// <summary>
@@ -72,12 +85,6 @@ public class DynamicColorExtension : AvaloniaObject
         set => SetValue(LuminancePercentProperty, value);
     }
 
-    public Color ModifiedColor
-    {
-        get => _modifiedColor;
-        private set => SetAndRaise(ModifiedColorProperty, ref _modifiedColor, value);
-    }
-
     /// <summary>
     ///     Changes the saturation by the percentage. If negative, it adjusts the gap between the saturation and 1.0
     /// </summary>
@@ -89,7 +96,7 @@ public class DynamicColorExtension : AvaloniaObject
 
     #endregion
 
-    #region Public Methods
+    #region Public methods
 
     public Color ProvideValue(IServiceProvider serviceProvider)
     {
@@ -99,7 +106,7 @@ public class DynamicColorExtension : AvaloniaObject
 
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -111,8 +118,8 @@ public class DynamicColorExtension : AvaloniaObject
                 Color = s.Color;
             }
         }
-        else if (change.Property == ColorProperty || change.Property == HuePercentProperty || change.Property == LuminancePercentProperty ||
-                 change.Property == SaturationPercentProperty)
+        else if (change.Property == ColorProperty || change.Property == HuePercentProperty ||
+                 change.Property == LuminancePercentProperty || change.Property == SaturationPercentProperty)
         {
             DoUpdateColor();
         }
@@ -122,7 +129,7 @@ public class DynamicColorExtension : AvaloniaObject
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private void DoUpdateColor()
     {
@@ -140,7 +147,7 @@ public class DynamicColorExtension : AvaloniaObject
         var hue = hsl.H;
         if (SaturationPercent < 0)
         {
-            saturation -= ((1 - saturation) * SaturationPercent / 100d); //- as saturationpercent is negative
+            saturation -= (1 - saturation) * SaturationPercent / 100d; //- as saturationpercent is negative
         }
         else
         {
@@ -149,7 +156,7 @@ public class DynamicColorExtension : AvaloniaObject
 
         if (HuePercent < 0)
         {
-            hue -= ((360 - hue) * HuePercent / 100d);
+            hue -= (360 - hue) * HuePercent / 100d;
         }
         else
         {
@@ -158,14 +165,15 @@ public class DynamicColorExtension : AvaloniaObject
 
         if (LuminancePercent < 0)
         {
-            luminance -= ((1 - luminance) * LuminancePercent / 100d);
+            luminance -= (1 - luminance) * LuminancePercent / 100d;
         }
         else
         {
             luminance = luminance * LuminancePercent / 100d;
         }
 
-        var lighHSL = HslColor.FromHsl(Math.Clamp(hue, 0, 360d), Math.Clamp(saturation, 0d, 1d), Math.Clamp(luminance, 0, 1d));
+        var lighHSL = HslColor.FromHsl(Math.Clamp(hue, 0, 360d), Math.Clamp(saturation, 0d, 1d),
+            Math.Clamp(luminance, 0, 1d));
         return lighHSL.ToRgb();
     }
 

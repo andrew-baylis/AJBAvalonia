@@ -1,6 +1,6 @@
 ﻿// TextBlockEx.cs
 // Andrew Baylis
-//  Created: 12/10/2024
+// 02 05 2026
 
 #region using
 
@@ -14,19 +14,19 @@ namespace AJBAvalonia;
 
 public class TextBlockEx : TextBlock
 {
-    #region Fields
+    #region Private fields
 
     private double? _oldPadding;
 
     #endregion
 
-    #region Properties
+    #region Protected Properties
 
     protected override Type StyleKeyOverride => typeof(TextBlock);
 
     #endregion
 
-    #region Override Methods
+    #region Protected methods
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {

@@ -1,6 +1,6 @@
 ﻿// ComboClearButton.cs
-//  Andrew Baylis
-//  Created: 29/11/2025
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
@@ -14,21 +14,23 @@ namespace AJBAvalonia;
 
 public class ComboClearButton : Button
 {
-    #region Avalonia Properties
+    #region Static Fields
 
-    public static readonly StyledProperty<double> ClearPathSizeProperty = AvaloniaProperty.Register<ComboClearButton, double>(nameof(ClearPathSize), 10);
+    public static readonly StyledProperty<double> ClearPathSizeProperty =
+        AvaloniaProperty.Register<ComboClearButton, double>(nameof(ClearPathSize), 10);
 
-    public static readonly StyledProperty<IBrush?> DisabledForegroundProperty = AvaloniaProperty.Register<ComboClearButton, IBrush?>(nameof(DisabledForeground));
+    public static readonly StyledProperty<IBrush?> DisabledForegroundProperty =
+        AvaloniaProperty.Register<ComboClearButton, IBrush?>(nameof(DisabledForeground));
+
+    public static readonly StyledProperty<IBrush?> PointerOverBackgroundProperty =
+        AvaloniaProperty.Register<ComboClearButton, IBrush?>(nameof(PointerOverBackground));
+
+    public static readonly StyledProperty<IBrush?> PressedBackgroundProperty =
+        AvaloniaProperty.Register<ComboClearButton, IBrush?>(nameof(PressedBackground));
 
     #endregion
 
-    #region Properties
-
-    public double ClearPathSize
-    {
-        get => GetValue(ClearPathSizeProperty);
-        set => SetValue(ClearPathSizeProperty, value);
-    }
+    #region Public Properties
 
     public IBrush? DisabledForeground
     {
@@ -36,7 +38,11 @@ public class ComboClearButton : Button
         set => SetValue(DisabledForegroundProperty, value);
     }
 
-    public static readonly StyledProperty<IBrush?> PressedBackgroundProperty = AvaloniaProperty.Register<ComboClearButton, IBrush?>(nameof(PressedBackground));
+    public IBrush? PointerOverBackground
+    {
+        get => GetValue(PointerOverBackgroundProperty);
+        set => SetValue(PointerOverBackgroundProperty, value);
+    }
 
     public IBrush? PressedBackground
     {
@@ -44,12 +50,10 @@ public class ComboClearButton : Button
         set => SetValue(PressedBackgroundProperty, value);
     }
 
-    public static readonly StyledProperty<IBrush?> PointerOverBackgroundProperty = AvaloniaProperty.Register<ComboClearButton, IBrush?>(nameof(PointerOverBackground));
-
-    public IBrush? PointerOverBackground
+    public double ClearPathSize
     {
-        get => GetValue(PointerOverBackgroundProperty);
-        set => SetValue(PointerOverBackgroundProperty, value);
+        get => GetValue(ClearPathSizeProperty);
+        set => SetValue(ClearPathSizeProperty, value);
     }
 
     #endregion

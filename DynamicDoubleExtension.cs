@@ -1,6 +1,6 @@
 ﻿// DynamicDoubleExtension.cs
 // Andrew Baylis
-//  Created: 15/09/2024
+// 02 05 2026
 
 #region using
 
@@ -18,29 +18,33 @@ namespace AJBAvalonia;
 /// </summary>
 public class DynamicDoubleExtension : AvaloniaObject
 {
-    #region Fields
+    #region Static Fields
 
     public static readonly DirectProperty<DynamicDoubleExtension, int?> DecimalPlacesProperty =
-        AvaloniaProperty.RegisterDirect<DynamicDoubleExtension, int?>(nameof(DecimalPlaces), o => o.DecimalPlaces, (o, v) => o.DecimalPlaces = v);
+        AvaloniaProperty.RegisterDirect<DynamicDoubleExtension, int?>(nameof(DecimalPlaces), o => o.DecimalPlaces,
+            (o, v) => o.DecimalPlaces = v);
 
     public static readonly DirectProperty<DynamicDoubleExtension, double?> IncrementChangeProperty =
-        AvaloniaProperty.RegisterDirect<DynamicDoubleExtension, double?>(nameof(IncrementChange), o => o.IncrementChange, (o, v) => o.IncrementChange = v);
+        AvaloniaProperty.RegisterDirect<DynamicDoubleExtension, double?>(nameof(IncrementChange),
+            o => o.IncrementChange, (o, v) => o.IncrementChange = v);
 
     public static readonly DirectProperty<DynamicDoubleExtension, double?> PercentChangeProperty =
-        AvaloniaProperty.RegisterDirect<DynamicDoubleExtension, double?>(nameof(PercentChange), o => o.PercentChange, (o, v) => o.PercentChange = v);
+        AvaloniaProperty.RegisterDirect<DynamicDoubleExtension, double?>(nameof(PercentChange), o => o.PercentChange,
+            (o, v) => o.PercentChange = v);
 
-    public static readonly StyledProperty<double> ValueProperty = AvaloniaProperty.Register<DynamicDoubleExtension, double>(nameof(Value));
+    public static readonly StyledProperty<double> ValueProperty =
+        AvaloniaProperty.Register<DynamicDoubleExtension, double>(nameof(Value));
 
     #endregion
 
-    #region Properties
+    #region Public Properties
 
     public double AsDouble { get; private set; } = 12d;
 
-    public int? DecimalPlaces
+    public double Value
     {
-        get;
-        set => SetAndRaise(DecimalPlacesProperty, ref field, value);
+        get => GetValue(ValueProperty);
+        set => SetValue(ValueProperty, value);
     }
 
     public double? IncrementChange
@@ -55,15 +59,20 @@ public class DynamicDoubleExtension : AvaloniaObject
         set => SetAndRaise(PercentChangeProperty, ref field, value);
     }
 
-    public double Value
+    public int? DecimalPlaces
     {
-        get => GetValue(ValueProperty);
-        set => SetValue(ValueProperty, value);
+        get;
+        set => SetAndRaise(DecimalPlacesProperty, ref field, value);
     }
 
     #endregion
 
-    #region Static Methods
+    #region Public methods
+
+    public double ProvideValue(IServiceProvider serviceProvider)
+    {
+        return AsDouble;
+    }
 
     public static implicit operator double(DynamicDoubleExtension d)
     {
@@ -72,7 +81,7 @@ public class DynamicDoubleExtension : AvaloniaObject
 
     #endregion
 
-    #region Override Methods
+    #region Protected methods
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -83,16 +92,7 @@ public class DynamicDoubleExtension : AvaloniaObject
 
     #endregion
 
-    #region Public Methods
-
-    public double ProvideValue(IServiceProvider serviceProvider)
-    {
-        return AsDouble;
-    }
-
-    #endregion
-
-    #region Private Methods
+    #region Private methods
 
     private void DoUpdateValue()
     {

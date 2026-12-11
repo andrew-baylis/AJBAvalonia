@@ -1,10 +1,6 @@
 ﻿// ToolWindowEx.cs
-//  Andrew Baylis
-//  Created: 06/02/2026
-
-#region using
-
-#endregion
+// Andrew Baylis
+// 02 05 2026
 
 namespace AJBAvalonia;
 
@@ -17,7 +13,7 @@ namespace AJBAvalonia;
 /// </summary>
 public class ToolWindowEx : DialogWindowEx
 {
-    #region Properties
+    #region Protected Properties
 
     protected override Type StyleKeyOverride => typeof(ToolWindowEx);
 

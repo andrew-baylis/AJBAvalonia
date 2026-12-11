@@ -10,7 +10,7 @@
         Using Theme Variants:
         https://docs.avaloniaui.net/docs/guides/styles-and-resources/how-to-use-theme-variants
     -->
-    
+
     <ControlTheme x:Key="{x:Type controls:Indicator}" TargetType="controls:Indicator">
         <Setter Property="SelectedBrush" Value="{DynamicResource GreenIndicatorBrush}" />
         <Setter Property="UnselectedBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />

@@ -1,56 +1,72 @@
 // RadioGroup.cs
 // Andrew Baylis
-//  Created: 20/01/2024
+// 02 05 2026
 
 #region using
 
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Layout;
-using System.ComponentModel;
 
 #endregion
 
 namespace AJBAvalonia;
 
 /// <summary>
-/// Layout control that arranges radio buttons in a grid-like pattern with optional custom button.
+///     Layout control that arranges radio buttons in a grid-like pattern with optional custom button.
 /// </summary>
 public class RadioGroup : Panel
 {
-    #region Fields
+    #region Static Fields
 
-    public static readonly StyledProperty<int> ColumnsProperty = AvaloniaProperty.Register<RadioGroup, int>(nameof(Columns));
+    public static readonly StyledProperty<int> ColumnsProperty =
+        AvaloniaProperty.Register<RadioGroup, int>(nameof(Columns));
 
     public static readonly DirectProperty<RadioGroup, string?> CustomButtonEditValueProperty =
-        AvaloniaProperty.RegisterDirect<RadioGroup, string?>(nameof(CustomButtonEditValue), o => o.CustomButtonEditValue, (o, v) => o.CustomButtonEditValue = v);
+        AvaloniaProperty.RegisterDirect<RadioGroup, string?>(nameof(CustomButtonEditValue),
+            o => o.CustomButtonEditValue, (o, v) => o.CustomButtonEditValue = v);
 
     public static readonly DirectProperty<RadioGroup, string?> CustomButtonTextProperty =
-        AvaloniaProperty.RegisterDirect<RadioGroup, string?>(nameof(CustomButtonText), o => o.CustomButtonText, (o, v) => o.CustomButtonText = v);
+        AvaloniaProperty.RegisterDirect<RadioGroup, string?>(nameof(CustomButtonText), o => o.CustomButtonText,
+            (o, v) => o.CustomButtonText = v);
 
-    public static readonly StyledProperty<int> FirstColumnProperty = AvaloniaProperty.Register<RadioGroup, int>(nameof(FirstColumn));
+    public static readonly StyledProperty<int> FirstColumnProperty =
+        AvaloniaProperty.Register<RadioGroup, int>(nameof(FirstColumn));
 
     public static readonly DirectProperty<RadioGroup, bool> HasCustomButtonProperty =
-        AvaloniaProperty.RegisterDirect<RadioGroup, bool>(nameof(HasCustomButton), o => o.HasCustomButton, (o, v) => o.HasCustomButton = v);
+        AvaloniaProperty.RegisterDirect<RadioGroup, bool>(nameof(HasCustomButton), o => o.HasCustomButton,
+            (o, v) => o.HasCustomButton = v);
 
     public static readonly DirectProperty<RadioGroup, string?> ItemListProperty =
-        AvaloniaProperty.RegisterDirect<RadioGroup, string?>(nameof(ItemList), o => o.ItemList, (o, v) => o.ItemList = v);
+        AvaloniaProperty.RegisterDirect<RadioGroup, string?>(nameof(ItemList), o => o.ItemList,
+            (o, v) => o.ItemList = v);
 
     public static readonly DirectProperty<RadioGroup, GroupOrientation> OrientationProperty =
-        AvaloniaProperty.RegisterDirect<RadioGroup, GroupOrientation>(nameof(Orientation), o => o.Orientation, (o, v) => o.Orientation = v);
+        AvaloniaProperty.RegisterDirect<RadioGroup, GroupOrientation>(nameof(Orientation), o => o.Orientation,
+            (o, v) => o.Orientation = v);
 
-    public static readonly StyledProperty<Thickness?> RadioButtonMarginProperty = AvaloniaProperty.Register<RadioGroup, Thickness?>(nameof(RadioButtonMargin));
+    public static readonly StyledProperty<Thickness?> RadioButtonMarginProperty =
+        AvaloniaProperty.Register<RadioGroup, Thickness?>(nameof(RadioButtonMargin));
 
     public static readonly StyledProperty<int> RowsProperty = AvaloniaProperty.Register<RadioGroup, int>(nameof(Rows));
 
     public static readonly StyledProperty<string?> SelectedItemValueProperty =
-        AvaloniaProperty.Register<RadioGroup, string?>(nameof(SelectedItemValue), defaultBindingMode: BindingMode.TwoWay);
+        AvaloniaProperty.Register<RadioGroup, string?>(nameof(SelectedItemValue),
+            defaultBindingMode: BindingMode.TwoWay);
 
-    public static readonly StyledProperty<int> SelectedValueProperty = AvaloniaProperty.Register<RadioGroup, int>(nameof(SelectedValue), defaultBindingMode: BindingMode.TwoWay);
+    public static readonly StyledProperty<int> SelectedValueProperty =
+        AvaloniaProperty.Register<RadioGroup, int>(nameof(SelectedValue), defaultBindingMode: BindingMode.TwoWay);
+
+    #endregion
+
+    #region Private fields
 
     private readonly string _groupName;
     private int _columns;
+
+    private RadioButton? _customButton;
 
     private bool _inClick;
 
@@ -58,58 +74,44 @@ public class RadioGroup : Panel
 
     private int _rows;
 
-    private RadioButton? _customButton;
-
     #endregion
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="RadioGroup"/> class.
+    ///     Initializes a new instance of the <see cref="RadioGroup" /> class.
     /// </summary>
     public RadioGroup()
     {
         _groupName = Guid.NewGuid().ToString();
     }
 
-    #region Properties
+    #region Public Properties
 
     /// <summary>
-    /// Gets or sets the number of columns to arrange buttons into.
+    ///     Gets or sets whether the list fills vertically or horizontally.
     /// </summary>
-    public int Columns
+    [Category("Radio Group Props")]
+    [Description("Whether the list fills vertically or horizontally")]
+    public GroupOrientation Orientation
     {
-        get => GetValue(ColumnsProperty);
-        set => SetValue(ColumnsProperty, value);
+        get;
+        set
+        {
+            SetAndRaise(OrientationProperty, ref field, value);
+            InvalidateArrange();
+        }
+    } = GroupOrientation.Horizontal;
+
+    /// <summary>
+    ///     Gets or sets margin applied to the radio buttons.
+    /// </summary>
+    public Thickness? RadioButtonMargin
+    {
+        get => GetValue(RadioButtonMarginProperty);
+        set => SetValue(RadioButtonMarginProperty, value);
     }
 
     /// <summary>
-    /// Gets or sets the value entered in the custom button edit field.
-    /// </summary>
-    public string? CustomButtonEditValue
-    {
-        get;
-        set => SetAndRaise(CustomButtonEditValueProperty, ref field, value);
-    } = string.Empty;
-
-    /// <summary>
-    /// Gets or sets the text displayed on the custom button.
-    /// </summary>
-    public string? CustomButtonText
-    {
-        get;
-        set => SetAndRaise(CustomButtonTextProperty, ref field, value);
-    } = "Custom";
-
-    /// <summary>
-    /// Gets or sets the index of the first column used when arranging children.
-    /// </summary>
-    public int FirstColumn
-    {
-        get => GetValue(FirstColumnProperty);
-        set => SetValue(FirstColumnProperty, value);
-    }
-
-    /// <summary>
-    /// Gets or sets whether a custom radio button with an edit field is present.
+    ///     Gets or sets whether a custom radio button with an edit field is present.
     /// </summary>
     public bool HasCustomButton
     {
@@ -118,7 +120,66 @@ public class RadioGroup : Panel
     }
 
     /// <summary>
-    /// Holds comma delimited text to generate radio buttons from.
+    ///     Gets a value indicating whether the selected item is the custom value.
+    /// </summary>
+    public bool SelectedIsCustom => _customButton?.IsChecked == true;
+
+    /// <summary>
+    ///     Gets or sets the number of columns to arrange buttons into.
+    /// </summary>
+    public int Columns
+    {
+        get => GetValue(ColumnsProperty);
+        set => SetValue(ColumnsProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the index of the first column used when arranging children.
+    /// </summary>
+    public int FirstColumn
+    {
+        get => GetValue(FirstColumnProperty);
+        set => SetValue(FirstColumnProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the number of rows used for layout.
+    /// </summary>
+    public int Rows
+    {
+        get => GetValue(RowsProperty);
+        set => SetValue(RowsProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the numeric index of the selected value.
+    /// </summary>
+    public int SelectedValue
+    {
+        get => GetValue(SelectedValueProperty);
+        set => SetValue(SelectedValueProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets the value entered in the custom button edit field.
+    /// </summary>
+    public string? CustomButtonEditValue
+    {
+        get;
+        set => SetAndRaise(CustomButtonEditValueProperty, ref field, value);
+    } = string.Empty;
+
+    /// <summary>
+    ///     Gets or sets the text displayed on the custom button.
+    /// </summary>
+    public string? CustomButtonText
+    {
+        get;
+        set => SetAndRaise(CustomButtonTextProperty, ref field, value);
+    } = "Custom";
+
+    /// <summary>
+    ///     Holds comma delimited text to generate radio buttons from.
     /// </summary>
     [Category("Radio Group Props")]
     [Description("Holds comma delimited text for radiobuttons")]
@@ -138,45 +199,7 @@ public class RadioGroup : Panel
     }
 
     /// <summary>
-    /// Gets or sets whether the list fills vertically or horizontally.
-    /// </summary>
-    [Category("Radio Group Props")]
-    [Description("Whether the list fills vertically or horizontally")]
-    public GroupOrientation Orientation
-    {
-        get;
-        set
-        {
-            SetAndRaise(OrientationProperty, ref field, value);
-            InvalidateArrange();
-        }
-    } = GroupOrientation.Horizontal;
-
-    /// <summary>
-    /// Gets or sets margin applied to the radio buttons.
-    /// </summary>
-    public Thickness? RadioButtonMargin
-    {
-        get => GetValue(RadioButtonMarginProperty);
-        set => SetValue(RadioButtonMarginProperty, value);
-    }
-
-    /// <summary>
-    /// Gets or sets the number of rows used for layout.
-    /// </summary>
-    public int Rows
-    {
-        get => GetValue(RowsProperty);
-        set => SetValue(RowsProperty, value);
-    }
-
-    /// <summary>
-    /// Gets a value indicating whether the selected item is the custom value.
-    /// </summary>
-    public bool SelectedIsCustom => _customButton?.IsChecked == true;
-
-    /// <summary>
-    /// Gets or sets the string representation of the selected item.
+    ///     Gets or sets the string representation of the selected item.
     /// </summary>
     public string? SelectedItemValue
     {
@@ -184,32 +207,71 @@ public class RadioGroup : Panel
         set => SetValue(SelectedItemValueProperty, value);
     }
 
-    /// <summary>
-    /// Gets or sets the numeric index of the selected value.
-    /// </summary>
-    public int SelectedValue
-    {
-        get => GetValue(SelectedValueProperty);
-        set => SetValue(SelectedValueProperty, value);
-    }
-
     #endregion
 
     #region Events
 
     /// <summary>
-    /// Raised when the selection changes.
+    ///     Raised when the selection changes.
     /// </summary>
     public event EventHandler? SelectionChanged;
 
     #endregion
 
-    #region Override Methods
+    #region Public methods
 
     /// <summary>
-    /// Arranges child elements in the computed grid layout.
+    ///     Gets the item text at the given numeric value index.
     /// </summary>
-    /// <param name="finalSize">The final area within the parent that this element should use to arrange itself and its children.</param>
+    /// <param name="value">Index of the item.</param>
+    /// <returns>The item text or null if index is out of range.</returns>
+    public string? GetItemAtValue(int value)
+    {
+        if (value >= 0 && value < Children.Count)
+        {
+            switch (Children[value])
+            {
+                case RadioButton rb:
+                    return (string?)rb.Content;
+                case Grid when HasCustomButton && _customButton != null:
+                    return CustomButtonEditValue;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    ///     Loads radio buttons from a list of strings.
+    /// </summary>
+    /// <param name="list">List of strings for radio button labels.</param>
+    public void LoadContent(List<string> list)
+    {
+        InternalMakeRadioButtons(list);
+        InvalidateVisual();
+    }
+
+    /// <summary>
+    ///     Loads radio buttons from an array of strings.
+    /// </summary>
+    /// <param name="list">Array of strings for radio button labels.</param>
+    public void LoadContent(string[] list)
+    {
+        InternalMakeRadioButtons(list);
+        InvalidateVisual();
+    }
+
+    #endregion
+
+    #region Protected methods
+
+    /// <summary>
+    ///     Arranges child elements in the computed grid layout.
+    /// </summary>
+    /// <param name="finalSize">
+    ///     The final area within the parent that this element should use to arrange itself and its
+    ///     children.
+    /// </param>
     protected override Size ArrangeOverride(Size finalSize)
     {
         var x = FirstColumn;
@@ -252,7 +314,7 @@ public class RadioGroup : Panel
     }
 
     /// <summary>
-    /// Measures the size required for children and determines desired size.
+    ///     Measures the size required for children and determines desired size.
     /// </summary>
     /// <param name="availableSize">The available size that the parent can give to the child.</param>
     protected override Size MeasureOverride(Size availableSize)
@@ -283,7 +345,7 @@ public class RadioGroup : Panel
     }
 
     /// <summary>
-    /// Responds to dependency property changes to update selection and layout.
+    ///     Responds to dependency property changes to update selection and layout.
     /// </summary>
     /// <param name="change">Change information for the property change.</param>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -305,52 +367,7 @@ public class RadioGroup : Panel
 
     #endregion
 
-    #region Public Methods
-
-    /// <summary>
-    /// Gets the item text at the given numeric value index.
-    /// </summary>
-    /// <param name="value">Index of the item.</param>
-    /// <returns>The item text or null if index is out of range.</returns>
-    public string? GetItemAtValue(int value)
-    {
-        if (value >= 0 && value < Children.Count)
-        {
-            switch (Children[value])
-            {
-                case RadioButton rb:
-                    return (string?)rb.Content;
-                case Grid when HasCustomButton && _customButton != null:
-                    return CustomButtonEditValue;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>
-    /// Loads radio buttons from a list of strings.
-    /// </summary>
-    /// <param name="list">List of strings for radio button labels.</param>
-    public void LoadContent(List<string> list)
-    {
-        InternalMakeRadioButtons(list);
-        InvalidateVisual();
-    }
-
-    /// <summary>
-    /// Loads radio buttons from an array of strings.
-    /// </summary>
-    /// <param name="list">Array of strings for radio button labels.</param>
-    public void LoadContent(string[] list)
-    {
-        InternalMakeRadioButtons(list);
-        InvalidateVisual();
-    }
-
-    #endregion
-
-    #region Private Methods
+    #region Private methods
 
     private void ChangeRadioMargin()
     {
@@ -407,7 +424,10 @@ public class RadioGroup : Panel
 
         foreach (var s in list)
         {
-            var rb = new RadioButton { Content = s, GroupName = _groupName, VerticalAlignment = VerticalAlignment.Center };
+            var rb = new RadioButton
+            {
+                Content = s, GroupName = _groupName, VerticalAlignment = VerticalAlignment.Center
+            };
             rb.Click += (_, _) => RbClickExecute();
             if (RadioButtonMargin != null)
             {
@@ -420,10 +440,18 @@ public class RadioGroup : Panel
         if (HasCustomButton)
         {
             var customGrid = new Grid { ColumnDefinitions = ColumnDefinitions.Parse("Auto,*") };
-            _customButton = new RadioButton { Content = CustomButtonText, GroupName = _groupName, VerticalAlignment = VerticalAlignment.Center };
+            _customButton = new RadioButton
+            {
+                Content = CustomButtonText, GroupName = _groupName, VerticalAlignment = VerticalAlignment.Center
+            };
             _customButton.Click += (_, _) => RbClickExecute();
             Grid.SetColumn(_customButton, 0);
-            var edit = new TextBox { VerticalAlignment = VerticalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 5, 0) };
+            var edit = new TextBox
+            {
+                VerticalAlignment = VerticalAlignment.Center,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(10, 0, 5, 0)
+            };
             var b = new ReflectionBinding(nameof(CustomButtonEditValue)) { Source = this, Mode = BindingMode.TwoWay };
             edit.Bind(TextBox.TextProperty, b);
             var c = new ReflectionBinding(nameof(RadioButton.IsChecked)) { Source = _customButton };

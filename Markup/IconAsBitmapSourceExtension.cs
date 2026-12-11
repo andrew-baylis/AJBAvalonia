@@ -1,6 +1,6 @@
 ﻿// IconAsBitmapSourceExtension.cs
-//  Andrew Baylis
-//  Created: 08/02/2026
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
@@ -16,13 +16,13 @@ namespace AJBAvalonia.Markup;
 
 public class IconAsBitmapSourceExtension : MarkupExtension
 {
-    #region Properties
+    #region Public Properties
 
     public Uri? Source { get; set; }
 
     #endregion
 
-    #region Public Methods
+    #region Public methods
 
     public override Bitmap ProvideValue(IServiceProvider serviceProvider)
     {
@@ -38,7 +38,7 @@ public class IconAsBitmapSourceExtension : MarkupExtension
                 }
                 else
                 {
-                    var callerUri = ((IUriContext?) serviceProvider.GetService(typeof(IUriContext)))?.BaseUri;
+                    var callerUri = ((IUriContext?)serviceProvider.GetService(typeof(IUriContext)))?.BaseUri;
                     if (callerUri != null)
                     {
                         Source = new Uri(callerUri, Source.OriginalString);

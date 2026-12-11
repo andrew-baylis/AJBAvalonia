@@ -1,6 +1,6 @@
 ﻿// ServiceProviderExtensions.cs
 // Andrew Baylis
-//  Created: 14/09/2024
+// 02 05 2026
 
 using Avalonia;
 using Avalonia.Controls;
@@ -12,7 +12,7 @@ namespace AJBAvalonia.Markup;
 
 internal static class ServiceProviderExtensions
 {
-    #region Static Methods
+    #region Public methods
 
     public static Uri? GetContextBaseUri(this IServiceProvider ctx)
     {
@@ -30,7 +30,8 @@ internal static class ServiceProviderExtensions
 
         // If a control was not found, then try to find the highest-level style as the XAML
         // file could be a XAML file containing only styles.
-        return anchor ?? provider.GetService<IRootObjectProvider>()?.RootObject as IStyle ?? provider.GetLastParent<IStyle>();
+        return anchor ?? provider.GetService<IRootObjectProvider>()?.RootObject as IStyle ??
+            provider.GetLastParent<IStyle>();
     }
 
     public static T? GetFirstParent<T>(this IServiceProvider ctx) where T : class

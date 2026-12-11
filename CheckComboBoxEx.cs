@@ -1,6 +1,6 @@
 ﻿// CheckComboBoxEx.cs
 // Andrew Baylis
-// Created: 11/07/2026
+// 11 07 2026
 
 #region using
 
@@ -11,7 +11,6 @@ using System.ComponentModel;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
@@ -32,7 +31,7 @@ namespace AJBAvalonia;
 /// </summary>
 public class CheckComboBoxEx : TemplatedControl
 {
-    #region Static Public
+    #region Static Fields
 
     public static readonly StyledProperty<IBrush?> ClearButtonBackgroundProperty =
         AvaloniaProperty.Register<CheckComboBoxEx, IBrush?>(nameof(ClearButtonBackground), Brushes.Transparent);
@@ -54,19 +53,18 @@ public class CheckComboBoxEx : TemplatedControl
 
     public static readonly DirectProperty<CheckComboBoxEx, HorizontalAlignment> HorizontalContentAlignmentProperty =
         AvaloniaProperty.RegisterDirect<CheckComboBoxEx, HorizontalAlignment>(nameof(HorizontalContentAlignment),
-            o => o.HorizontalContentAlignment,
-            (o, v) => o.HorizontalContentAlignment = v);
+            o => o.HorizontalContentAlignment, (o, v) => o.HorizontalContentAlignment = v);
 
     public static readonly DirectProperty<CheckComboBoxEx, bool> IsDropDownOpenProperty =
         AvaloniaProperty.RegisterDirect<CheckComboBoxEx, bool>(nameof(IsDropDownOpen), o => o.IsDropDownOpen,
             (o, v) => o.IsDropDownOpen = v);
 
-    public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =
-        AvaloniaProperty.Register<CheckComboBoxEx, IEnumerable?>(nameof(ItemsSource));
-
     public static readonly DirectProperty<CheckComboBoxEx, IDataTemplate?> ItemTemplateProperty =
         AvaloniaProperty.RegisterDirect<CheckComboBoxEx, IDataTemplate?>(nameof(ItemTemplate), o => o.ItemTemplate,
             (o, v) => o.ItemTemplate = v);
+
+    public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =
+        AvaloniaProperty.Register<CheckComboBoxEx, IEnumerable?>(nameof(ItemsSource));
 
     public static readonly DirectProperty<CheckComboBoxEx, int> MaxDropDownHeightProperty =
         AvaloniaProperty.RegisterDirect<CheckComboBoxEx, int>(nameof(MaxDropDownHeight), o => o.MaxDropDownHeight,
@@ -74,8 +72,7 @@ public class CheckComboBoxEx : TemplatedControl
 
     public static readonly DirectProperty<CheckComboBoxEx, int> MaxSelectedItemsBeforeSummaryTextProperty =
         AvaloniaProperty.RegisterDirect<CheckComboBoxEx, int>(nameof(MaxSelectedItemsBeforeSummaryText),
-            o => o.MaxSelectedItemsBeforeSummaryText,
-            (o, v) => o.MaxSelectedItemsBeforeSummaryText = v);
+            o => o.MaxSelectedItemsBeforeSummaryText, (o, v) => o.MaxSelectedItemsBeforeSummaryText = v);
 
     public static readonly DirectProperty<CheckComboBoxEx, FontStyle> PlaceholderFontStyleProperty =
         AvaloniaProperty.RegisterDirect<CheckComboBoxEx, FontStyle>(nameof(PlaceholderFontStyle),
@@ -104,8 +101,7 @@ public class CheckComboBoxEx : TemplatedControl
 
     public static readonly DirectProperty<CheckComboBoxEx, Thickness> SelectedItemsBorderThicknessProperty =
         AvaloniaProperty.RegisterDirect<CheckComboBoxEx, Thickness>(nameof(SelectedItemsBorderThickness),
-            o => o.SelectedItemsBorderThickness,
-            (o, v) => o.SelectedItemsBorderThickness = v);
+            o => o.SelectedItemsBorderThickness, (o, v) => o.SelectedItemsBorderThickness = v);
 
     public static readonly DirectProperty<CheckComboBoxEx, Thickness> SelectedItemsMarginProperty =
         AvaloniaProperty.RegisterDirect<CheckComboBoxEx, Thickness>(nameof(SelectedItemsMargin),
@@ -136,19 +132,18 @@ public class CheckComboBoxEx : TemplatedControl
 
     public static readonly DirectProperty<CheckComboBoxEx, VerticalAlignment> VerticalContentAlignmentProperty =
         AvaloniaProperty.RegisterDirect<CheckComboBoxEx, VerticalAlignment>(nameof(VerticalContentAlignment),
-            o => o.VerticalContentAlignment,
-            (o, v) => o.VerticalContentAlignment = v);
+            o => o.VerticalContentAlignment, (o, v) => o.VerticalContentAlignment = v);
 
     #endregion
 
-    #region Static Internal
+    #region Static Fields
 
     internal const string _pcDropdownOpen = ":dropdownopen";
     internal const string _pcPressed = ":pressed";
 
     #endregion
 
-    #region Static Private
+    #region Static Fields
 
     private const string _comboDrop = "M1939 486 L2029 576 L1024 1581 L19 576 L109 486 L1024 1401 L1939 486 Z";
 
@@ -220,16 +215,7 @@ public class CheckComboBoxEx : TemplatedControl
         _selectedItems = list;
     }
 
-    #region Public properties
-
-    /// <summary>
-    ///     Gets or sets the background brush for the clear button.
-    /// </summary>
-    public IBrush? ClearButtonBackground
-    {
-        get => GetValue(ClearButtonBackgroundProperty);
-        set => SetValue(ClearButtonBackgroundProperty, value);
-    }
+    #region Public Properties
 
     [AssignBinding]
     [InheritDataTypeFromItems(nameof(ItemsSource), AncestorType = typeof(CheckComboBoxEx))]
@@ -237,32 +223,6 @@ public class CheckComboBoxEx : TemplatedControl
     {
         get => GetValue(DisplayMemberBindingProperty);
         set => SetValue(DisplayMemberBindingProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the path geometry used for the drop glyph icon.
-    /// </summary>
-    public Geometry? DropGlyphPath
-    {
-        get => _dropGlyphPath;
-        set
-        {
-            SetAndRaise(DropGlyphPathProperty, ref _dropGlyphPath, value);
-            UpdateGlyph();
-        }
-    }
-
-    /// <summary>
-    ///     Gets or sets the size used for the drop glyph icon.
-    /// </summary>
-    public double? DropGlyphSize
-    {
-        get => _dropGlyphSize;
-        set
-        {
-            SetAndRaise(DropGlyphSizeProperty, ref _dropGlyphSize, value);
-            UpdateGlyph();
-        }
     }
 
     /// <summary>
@@ -301,71 +261,15 @@ public class CheckComboBoxEx : TemplatedControl
         }
     } = ComboGlyphEnum.Normal;
 
-    /// <summary>
-    ///     Gets or sets the horizontal alignment of the content.
-    /// </summary>
-    public HorizontalAlignment HorizontalContentAlignment
+    public CornerRadius SelectedItemCornerRadius
     {
-        get;
-        set => SetAndRaise(HorizontalContentAlignmentProperty, ref field, value);
-    } = HorizontalAlignment.Stretch;
-
-    /// <summary>
-    ///     Gets or sets a value indicating whether the drop-down is open.
-    /// </summary>
-    public bool IsDropDownOpen
-    {
-        get;
-        set => SetAndRaise(IsDropDownOpenProperty, ref field, value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the source collection for items in the control.
-    /// </summary>
-    public IEnumerable? ItemsSource
-    {
-        get => GetValue(ItemsSourceProperty);
-        set => SetValue(ItemsSourceProperty, value);
-    }
-
-    public IDataTemplate? ItemTemplate
-    {
-        get => _itemTemplate;
+        get => _selectedItemCornerRadius;
         set
         {
-            SetAndRaise(ItemTemplateProperty, ref _itemTemplate, value);
+            SetAndRaise(SelectedItemCornerRadiusProperty, ref _selectedItemCornerRadius, value);
             if (_selectedItemsControl != null)
             {
-                _selectedItemsControl.ItemTemplate = value;
-            }
-            else
-            {
-                _needToSetPropertiesOnLoad = true;
-            }
-        }
-    }
-
-    /// <summary>
-    ///     Gets or sets the maximum height for the dropdown list.
-    /// </summary>
-    public int MaxDropDownHeight
-    {
-        get;
-        set => SetAndRaise(MaxDropDownHeightProperty, ref field, value);
-    } = 1000;
-
-    /// <summary>
-    ///     Gets or sets the threshold of selected items before showing summary text.
-    /// </summary>
-    public int MaxSelectedItemsBeforeSummaryText
-    {
-        get;
-        set
-        {
-            SetAndRaise(MaxSelectedItemsBeforeSummaryTextProperty, ref field, value);
-            if (_selectedItemsControl != null)
-            {
-                _selectedItemsControl.MaxItemsBeforeDisplayText = value;
+                _selectedItemsControl.DisplayItemCornerRadius = value;
             }
             else
             {
@@ -384,6 +288,37 @@ public class CheckComboBoxEx : TemplatedControl
     }
 
     /// <summary>
+    ///     Gets or sets the path geometry used for the drop glyph icon.
+    /// </summary>
+    public Geometry? DropGlyphPath
+    {
+        get => _dropGlyphPath;
+        set
+        {
+            SetAndRaise(DropGlyphPathProperty, ref _dropGlyphPath, value);
+            UpdateGlyph();
+        }
+    }
+
+    /// <summary>
+    ///     Gets or sets the horizontal alignment of the content.
+    /// </summary>
+    public HorizontalAlignment HorizontalContentAlignment
+    {
+        get;
+        set => SetAndRaise(HorizontalContentAlignmentProperty, ref field, value);
+    } = HorizontalAlignment.Stretch;
+
+    /// <summary>
+    ///     Gets or sets the background brush for the clear button.
+    /// </summary>
+    public IBrush? ClearButtonBackground
+    {
+        get => GetValue(ClearButtonBackgroundProperty);
+        set => SetValue(ClearButtonBackgroundProperty, value);
+    }
+
+    /// <summary>
     ///     Gets or sets the brush used for placeholder text foreground.
     /// </summary>
     public IBrush? PlaceholderForeground
@@ -391,20 +326,6 @@ public class CheckComboBoxEx : TemplatedControl
         get => GetValue(PlaceholderForegroundProperty);
         set => SetValue(PlaceholderForegroundProperty, value);
     }
-
-    /// <summary>
-    ///     Gets or sets the placeholder text shown when no selection exists.
-    /// </summary>
-    public string? PlaceholderText
-    {
-        get => GetValue(PlaceholderTextProperty);
-        set => SetValue(PlaceholderTextProperty, value);
-    }
-
-    /// <summary>
-    ///     Gets the number of selected items.
-    /// </summary>
-    public int SelectedCount => _selectedItems.Count;
 
     public IBrush? SelectedItemBackground
     {
@@ -440,21 +361,47 @@ public class CheckComboBoxEx : TemplatedControl
         }
     }
 
-    public CornerRadius SelectedItemCornerRadius
+    public IDataTemplate? ItemTemplate
     {
-        get => _selectedItemCornerRadius;
+        get => _itemTemplate;
         set
         {
-            SetAndRaise(SelectedItemCornerRadiusProperty, ref _selectedItemCornerRadius, value);
+            SetAndRaise(ItemTemplateProperty, ref _itemTemplate, value);
             if (_selectedItemsControl != null)
             {
-                _selectedItemsControl.DisplayItemCornerRadius = value;
+                _selectedItemsControl.ItemTemplate = value;
             }
             else
             {
                 _needToSetPropertiesOnLoad = true;
             }
         }
+    }
+
+    public IDataTemplate? SelectedItemsTemplate
+    {
+        get => _selectedItemsTemplate;
+        set
+        {
+            SetAndRaise(SelectedItemsTemplateProperty, ref _selectedItemsTemplate, value);
+            if (_selectedItemsControl != null)
+            {
+                _selectedItemsControl.ItemTemplate = value;
+            }
+            else
+            {
+                _needToSetPropertiesOnLoad = true;
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Gets or sets the source collection for items in the control.
+    /// </summary>
+    public IEnumerable? ItemsSource
+    {
+        get => GetValue(ItemsSourceProperty);
+        set => SetValue(ItemsSourceProperty, value);
     }
 
     public IList SelectedItems
@@ -479,6 +426,32 @@ public class CheckComboBoxEx : TemplatedControl
             }
         }
     }
+
+    public MultiSelectDisplayTypeEnum SummaryDisplayType
+    {
+        get => _summaryDisplayType;
+        set
+        {
+            SetAndRaise(SummaryDisplayTypeProperty, ref _summaryDisplayType, value);
+            if (_selectedItemsControl != null)
+            {
+                _selectedItemsControl.DisplayItemDisplayType = value;
+            }
+            else
+            {
+                _needToSetPropertiesOnLoad = true;
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Gets or sets the selection mode used in the dropdown list.
+    /// </summary>
+    public SelectionMode SelectionMode
+    {
+        get;
+        set => SetAndRaise(SelectionModeProperty, ref field, value);
+    } = SelectionMode.Multiple;
 
     public Thickness SelectedItemsBorderThickness
     {
@@ -514,31 +487,23 @@ public class CheckComboBoxEx : TemplatedControl
         }
     }
 
-    public IDataTemplate? SelectedItemsTemplate
-    {
-        get => _selectedItemsTemplate;
-        set
-        {
-            SetAndRaise(SelectedItemsTemplateProperty, ref _selectedItemsTemplate, value);
-            if (_selectedItemsControl != null)
-            {
-                _selectedItemsControl.ItemTemplate = value;
-            }
-            else
-            {
-                _needToSetPropertiesOnLoad = true;
-            }
-        }
-    }
-
     /// <summary>
-    ///     Gets or sets the selection mode used in the dropdown list.
+    ///     Gets or sets the vertical alignment for the content.
     /// </summary>
-    public SelectionMode SelectionMode
+    public VerticalAlignment VerticalContentAlignment
     {
         get;
-        set => SetAndRaise(SelectionModeProperty, ref field, value);
-    } = SelectionMode.Multiple;
+        set => SetAndRaise(VerticalContentAlignmentProperty, ref field, value);
+    } = VerticalAlignment.Center;
+
+    /// <summary>
+    ///     Gets or sets a value indicating whether the drop-down is open.
+    /// </summary>
+    public bool IsDropDownOpen
+    {
+        get;
+        set => SetAndRaise(IsDropDownOpenProperty, ref field, value);
+    }
 
     /// <summary>
     ///     Gets or sets a value indicating whether the clear button is shown.
@@ -549,21 +514,60 @@ public class CheckComboBoxEx : TemplatedControl
         set => SetValue(ShowClearButtonProperty, value);
     }
 
-    public MultiSelectDisplayTypeEnum SummaryDisplayType
+    /// <summary>
+    ///     Gets or sets the size used for the drop glyph icon.
+    /// </summary>
+    public double? DropGlyphSize
     {
-        get => _summaryDisplayType;
+        get => _dropGlyphSize;
         set
         {
-            SetAndRaise(SummaryDisplayTypeProperty, ref _summaryDisplayType, value);
+            SetAndRaise(DropGlyphSizeProperty, ref _dropGlyphSize, value);
+            UpdateGlyph();
+        }
+    }
+
+    /// <summary>
+    ///     Gets or sets the maximum height for the dropdown list.
+    /// </summary>
+    public int MaxDropDownHeight
+    {
+        get;
+        set => SetAndRaise(MaxDropDownHeightProperty, ref field, value);
+    } = 1000;
+
+    /// <summary>
+    ///     Gets or sets the threshold of selected items before showing summary text.
+    /// </summary>
+    public int MaxSelectedItemsBeforeSummaryText
+    {
+        get;
+        set
+        {
+            SetAndRaise(MaxSelectedItemsBeforeSummaryTextProperty, ref field, value);
             if (_selectedItemsControl != null)
             {
-                _selectedItemsControl.DisplayItemDisplayType = value;
+                _selectedItemsControl.MaxItemsBeforeDisplayText = value;
             }
             else
             {
                 _needToSetPropertiesOnLoad = true;
             }
         }
+    }
+
+    /// <summary>
+    ///     Gets the number of selected items.
+    /// </summary>
+    public int SelectedCount => _selectedItems.Count;
+
+    /// <summary>
+    ///     Gets or sets the placeholder text shown when no selection exists.
+    /// </summary>
+    public string? PlaceholderText
+    {
+        get => GetValue(PlaceholderTextProperty);
+        set => SetValue(PlaceholderTextProperty, value);
     }
 
     public string? SummaryTextFormatString
@@ -583,15 +587,6 @@ public class CheckComboBoxEx : TemplatedControl
         }
     }
 
-    /// <summary>
-    ///     Gets or sets the vertical alignment for the content.
-    /// </summary>
-    public VerticalAlignment VerticalContentAlignment
-    {
-        get;
-        set => SetAndRaise(VerticalContentAlignmentProperty, ref field, value);
-    } = VerticalAlignment.Center;
-
     #endregion
 
     #region Events
@@ -601,52 +596,9 @@ public class CheckComboBoxEx : TemplatedControl
     /// </summary>
     public event EventHandler? SelectionChanged;
 
-    private void CheckComboBoxExPopupClosed(object? sender, EventArgs e)
-    {
-        InternalSetSelectedItems();
-    }
-
-    private void CheckComboBoxExPopupOpened(object? sender, EventArgs e)
-    {
-        //ensure SelectedItemsCollection is in sync with items that are checked
-        foreach (var item in _checkItems)
-        {
-            item.IsSelected = _selectedItems.Cast<object>().Contains(item.ItemData);
-        }
-    }
-
-    private void OnItemsSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        UpdateCheckItems();
-        InternalClearSelectedItems();
-    }
-
-    private void OnItemsSourcePropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        UpdateCheckItems();
-        InternalClearSelectedItems();
-    }
-
-    private void SelectedItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (!_inSelectedItemsChange)
-        {
-            _inSelectedItemsChange = true;
-            try
-            {
-                // Handle the collection change event
-                ReloadSelectedItemsList();
-            }
-            finally
-            {
-                _inSelectedItemsChange = false;
-            }
-        }
-    }
-
     #endregion
 
-    #region Public Methods
+    #region Public methods
 
     public IList GetSelectedItems()
     {
@@ -661,7 +613,7 @@ public class CheckComboBoxEx : TemplatedControl
 
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     protected virtual void DoClear()
     {
@@ -896,11 +848,25 @@ public class CheckComboBoxEx : TemplatedControl
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private void CheckClearEnabled()
     {
         _clearButton?.IsEnabled = SelectedCount > 0;
+    }
+
+    private void CheckComboBoxExPopupClosed(object? sender, EventArgs e)
+    {
+        InternalSetSelectedItems();
+    }
+
+    private void CheckComboBoxExPopupOpened(object? sender, EventArgs e)
+    {
+        //ensure SelectedItemsCollection is in sync with items that are checked
+        foreach (var item in _checkItems)
+        {
+            item.IsSelected = _selectedItems.Cast<object>().Contains(item.ItemData);
+        }
     }
 
     private void ClearCommandExecute()
@@ -920,7 +886,8 @@ public class CheckComboBoxEx : TemplatedControl
             return new FuncDataTemplate<object>((_, _) => new TextBlock { [!TextBlock.TextProperty] = binding });
         }
 
-        return new FuncDataTemplate<object>((_, _) => new TextBlock { [!TextBlock.TextProperty] = new ReflectionBinding()});
+        return new FuncDataTemplate<object>((_, _) =>
+            new TextBlock { [!TextBlock.TextProperty] = new ReflectionBinding() });
     }
 
     private void InternalClearSelectedItems()
@@ -990,13 +957,42 @@ public class CheckComboBoxEx : TemplatedControl
         });
     }
 
+    private void OnItemsSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        UpdateCheckItems();
+        InternalClearSelectedItems();
+    }
+
+    private void OnItemsSourcePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        UpdateCheckItems();
+        InternalClearSelectedItems();
+    }
+
     private void ReloadSelectedItemsList()
     {
-            var selectionHash = _selectedItems.Cast<object>().ToHashSet();
-            foreach (var item in _checkItems)
+        var selectionHash = _selectedItems.Cast<object>().ToHashSet();
+        foreach (var item in _checkItems)
+        {
+            item.IsSelected = item.ItemData != null && selectionHash.Contains(item.ItemData);
+        }
+    }
+
+    private void SelectedItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (!_inSelectedItemsChange)
+        {
+            _inSelectedItemsChange = true;
+            try
             {
-                item.IsSelected = item.ItemData != null && selectionHash.Contains(item.ItemData);
+                // Handle the collection change event
+                ReloadSelectedItemsList();
             }
+            finally
+            {
+                _inSelectedItemsChange = false;
+            }
+        }
     }
 
     private void SetMultiDisplayProperties()
@@ -1012,7 +1008,7 @@ public class CheckComboBoxEx : TemplatedControl
             _selectedItemsControl.DisplayMemberBinding = DisplayMemberBinding;
             _selectedItemsControl.DisplayTextFormatString = SummaryTextFormatString;
             _selectedItemsControl.MaxItemsBeforeDisplayText = MaxSelectedItemsBeforeSummaryText;
-            _selectedItemsControl.ItemTemplate = SelectedItemsTemplate??ItemTemplate;
+            _selectedItemsControl.ItemTemplate = SelectedItemsTemplate ?? ItemTemplate;
             _needToSetPropertiesOnLoad = false;
         }
     }
@@ -1042,7 +1038,7 @@ public class CheckComboBoxEx : TemplatedControl
 /// </summary>
 internal class ValueIsZeroConverter : IValueConverter
 {
-    #region Implementing IValueConverter
+    #region IValueConverter interface
 
     /// <summary>
     ///     Converts an integer to a boolean indicating if it is zero.

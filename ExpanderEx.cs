@@ -1,6 +1,6 @@
 ﻿// ExpanderEx.cs
 // Andrew Baylis
-//  Created: 16/09/2024
+// 02 05 2026
 
 #region using
 
@@ -17,24 +17,38 @@ namespace AJBAvalonia;
 
 public class ExpanderEx : Expander
 {
-    #region Fields
+    #region Static Fields
+
+    public static readonly StyledProperty<IBrush?> HeaderBackgroundProperty =
+        AvaloniaProperty.Register<ExpanderEx, IBrush?>(nameof(HeaderBackground));
+
+    public static readonly StyledProperty<FontFamily?> HeaderFontFamilyProperty =
+        AvaloniaProperty.Register<ExpanderEx, FontFamily?>(nameof(HeaderFontFamily));
+
+    public static readonly StyledProperty<double> HeaderFontSizeProperty =
+        AvaloniaProperty.Register<ExpanderEx, double>(nameof(HeaderFontSize), 11d);
+
+    public static readonly StyledProperty<FontStretch> HeaderFontStretchProperty =
+        AvaloniaProperty.Register<ExpanderEx, FontStretch>(nameof(HeaderFontStretch), FontStretch.Normal);
+
+    public static readonly StyledProperty<FontStyle> HeaderFontStyleProperty =
+        AvaloniaProperty.Register<ExpanderEx, FontStyle>(nameof(HeaderFontStyle));
+
+    public static readonly StyledProperty<FontWeight> HeaderFontWeightProperty =
+        AvaloniaProperty.Register<ExpanderEx, FontWeight>(nameof(HeaderFontWeight), FontWeight.Normal);
+
+    public static readonly StyledProperty<string?> HeaderTextProperty =
+        AvaloniaProperty.Register<ExpanderEx, string?>(nameof(HeaderText));
+
+    #endregion
+
+    #region Static Fields
 
     private const string themeFontSize = "ControlContentThemeFontSize";
 
-    public static readonly StyledProperty<IBrush?> HeaderBackgroundProperty = AvaloniaProperty.Register<ExpanderEx, IBrush?>(nameof(HeaderBackground));
+    #endregion
 
-    public static readonly StyledProperty<FontFamily?> HeaderFontFamilyProperty = AvaloniaProperty.Register<ExpanderEx, FontFamily?>(nameof(HeaderFontFamily));
-
-    public static readonly StyledProperty<double> HeaderFontSizeProperty = AvaloniaProperty.Register<ExpanderEx, double>(nameof(HeaderFontSize), 11d);
-
-    public static readonly StyledProperty<FontStretch>
-        HeaderFontStretchProperty = AvaloniaProperty.Register<ExpanderEx, FontStretch>(nameof(HeaderFontStretch), FontStretch.Normal);
-
-    public static readonly StyledProperty<FontStyle> HeaderFontStyleProperty = AvaloniaProperty.Register<ExpanderEx, FontStyle>(nameof(HeaderFontStyle));
-
-    public static readonly StyledProperty<FontWeight> HeaderFontWeightProperty = AvaloniaProperty.Register<ExpanderEx, FontWeight>(nameof(HeaderFontWeight), FontWeight.Normal);
-
-    public static readonly StyledProperty<string?> HeaderTextProperty = AvaloniaProperty.Register<ExpanderEx, string?>(nameof(HeaderText));
+    #region Private fields
 
     private readonly TextBlock _headerBlock;
 
@@ -54,40 +68,28 @@ public class ExpanderEx : Expander
         }
 
         _headerBlock = new TextBlock();
-        var b = new ReflectionBinding(nameof(HeaderText)) {Source = this};
+        var b = new ReflectionBinding(nameof(HeaderText)) { Source = this };
         _headerBlock.Bind(TextBlock.TextProperty, b);
-        b = new ReflectionBinding(nameof(HeaderFontSize)) {Source = this};
+        b = new ReflectionBinding(nameof(HeaderFontSize)) { Source = this };
         _headerBlock.Bind(TextBlock.FontSizeProperty, b);
-        b = new ReflectionBinding(nameof(HeaderFontWeight)) {Source = this};
+        b = new ReflectionBinding(nameof(HeaderFontWeight)) { Source = this };
         _headerBlock.Bind(TextBlock.FontWeightProperty, b);
-        b = new ReflectionBinding(nameof(HeaderFontStyle)) {Source = this};
+        b = new ReflectionBinding(nameof(HeaderFontStyle)) { Source = this };
         _headerBlock.Bind(TextBlock.FontStyleProperty, b);
-        b = new ReflectionBinding(nameof(HeaderFontFamily)) {Source = this};
+        b = new ReflectionBinding(nameof(HeaderFontFamily)) { Source = this };
         _headerBlock.Bind(TextBlock.FontFamilyProperty, b);
-        b = new ReflectionBinding(nameof(Foreground)) {Source = this};
+        b = new ReflectionBinding(nameof(Foreground)) { Source = this };
         _headerBlock.Bind(TextBlock.ForegroundProperty, b);
-        b = new ReflectionBinding(nameof(HeaderFontStretch)) {Source = this};
+        b = new ReflectionBinding(nameof(HeaderFontStretch)) { Source = this };
         _headerBlock.Bind(TextBlock.FontStretchProperty, b);
     }
 
-    #region Properties
-
-    public IBrush? HeaderBackground
-    {
-        get => GetValue(HeaderBackgroundProperty);
-        set => SetValue(HeaderBackgroundProperty, value);
-    }
+    #region Public Properties
 
     public FontFamily? HeaderFontFamily
     {
         get => GetValue(HeaderFontFamilyProperty);
         set => SetValue(HeaderFontFamilyProperty, value);
-    }
-
-    public double HeaderFontSize
-    {
-        get => GetValue(HeaderFontSizeProperty);
-        set => SetValue(HeaderFontSizeProperty, value);
     }
 
     public FontStretch HeaderFontStretch
@@ -108,17 +110,33 @@ public class ExpanderEx : Expander
         set => SetValue(HeaderFontWeightProperty, value);
     }
 
+    public IBrush? HeaderBackground
+    {
+        get => GetValue(HeaderBackgroundProperty);
+        set => SetValue(HeaderBackgroundProperty, value);
+    }
+
+    public double HeaderFontSize
+    {
+        get => GetValue(HeaderFontSizeProperty);
+        set => SetValue(HeaderFontSizeProperty, value);
+    }
+
     public string? HeaderText
     {
         get => GetValue(HeaderTextProperty);
         set => SetValue(HeaderTextProperty, value);
     }
 
+    #endregion
+
+    #region Protected Properties
+
     protected override Type StyleKeyOverride => typeof(Expander);
 
     #endregion
 
-    #region Override Methods
+    #region Protected methods
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {

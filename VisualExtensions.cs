@@ -1,16 +1,16 @@
 ﻿// VisualExtensions.cs
-//  Andrew Baylis
-//  Created: 06/02/2026
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
-using System.Globalization;
 
 #endregion
 
@@ -18,7 +18,7 @@ namespace AJBAvalonia;
 
 public static class VisualExtensions
 {
-    #region Static Methods
+    #region Public methods
 
     public static Bitmap? ConvertToBitmap(this WindowIcon icon)
     {
@@ -101,16 +101,19 @@ public static class VisualExtensions
         return default;
     }
 
-    public static Size GetTextDimensions(string textToFormat, string fontFamilyName, double emSize, FlowDirection flowDirection = FlowDirection.LeftToRight)
+    public static Size GetTextDimensions(string textToFormat, string fontFamilyName, double emSize,
+        FlowDirection flowDirection = FlowDirection.LeftToRight)
     {
         return GetTextDimensions(textToFormat, new Typeface(fontFamilyName), emSize, flowDirection);
     }
 
-    public static Size GetTextDimensions(string textToFormat, Typeface fontTypeFamily, double emSize, FlowDirection flowDirection = FlowDirection.LeftToRight)
+    public static Size GetTextDimensions(string textToFormat, Typeface fontTypeFamily, double emSize,
+        FlowDirection flowDirection = FlowDirection.LeftToRight)
     {
         try
         {
-            var formattedText = new FormattedText(textToFormat, CultureInfo.CurrentCulture, flowDirection, fontTypeFamily, emSize, null);
+            var formattedText = new FormattedText(textToFormat, CultureInfo.CurrentCulture, flowDirection,
+                fontTypeFamily, emSize, null);
 
             return new Size(formattedText.Width, formattedText.Height);
         }
@@ -120,7 +123,8 @@ public static class VisualExtensions
         }
     }
 
-    public static Size GetTextDimensions(string textToFormat, FontFamily fontFamily, double emSize, FlowDirection flowDirection = FlowDirection.LeftToRight)
+    public static Size GetTextDimensions(string textToFormat, FontFamily fontFamily, double emSize,
+        FlowDirection flowDirection = FlowDirection.LeftToRight)
     {
         var tfList = fontFamily.FamilyTypefaces;
         Typeface? tf = null;

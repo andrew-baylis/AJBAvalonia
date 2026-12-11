@@ -1,6 +1,6 @@
 ﻿// FileSelectControl.cs
 // Andrew Baylis
-// Created: 09/06/2026
+// 02 05 2026
 
 #region using
 
@@ -34,7 +34,7 @@ public enum FileDisplayStyleEnum
 
 public class FileSelectControl : TemplatedControl
 {
-    #region Static Public
+    #region Static Fields
 
     public static readonly DirectProperty<FileSelectControl, bool> AllowClearProperty =
         AvaloniaProperty.RegisterDirect<FileSelectControl, bool>(nameof(AllowClear), o => o.AllowClear,
@@ -93,6 +93,8 @@ public class FileSelectControl : TemplatedControl
     private bool _allowClear = true;
     private Button? _clearButton;
 
+    private bool _dialogShowing;
+
     private Button? _dropButton;
 
     private bool _showFileDialogOnTextClick = true;
@@ -108,42 +110,12 @@ public class FileSelectControl : TemplatedControl
         BorderThickness = new Thickness(1);
     }
 
-    #region Public properties
-
-    public bool AllowClear
-    {
-        get => _allowClear;
-        set => SetAndRaise(AllowClearProperty, ref _allowClear, value);
-    }
-
-    public string? DefaultExtension
-    {
-        get => GetValue(DefaultExtensionProperty);
-        set => SetValue(DefaultExtensionProperty, value);
-    }
-
-    public string? DialogFilter
-    {
-        get => GetValue(DialogFilterProperty);
-        set => SetValue(DialogFilterProperty, value);
-    }
-
-    public string? DialogTitle
-    {
-        get => GetValue(DialogTitleProperty);
-        set => SetValue(DialogTitleProperty, value);
-    }
+    #region Public Properties
 
     public FileDialogTypeEnum DialogType
     {
         get => GetValue(DialogTypeProperty);
         set => SetValue(DialogTypeProperty, value);
-    }
-
-    public string? FileName
-    {
-        get => GetValue(FileNameProperty);
-        set => SetValue(FileNameProperty, value);
     }
 
     public FileDisplayStyleEnum FileNameDisplay
@@ -156,24 +128,6 @@ public class FileSelectControl : TemplatedControl
     {
         get => GetValue(HorizontalContentAlignmentProperty);
         set => SetValue(HorizontalContentAlignmentProperty, value);
-    }
-
-    public string? PlaceholderText
-    {
-        get => GetValue(PlaceholderTextProperty);
-        set => SetValue(PlaceholderTextProperty, value);
-    }
-
-    public bool ShowFileDialogOnTextClick
-    {
-        get => _showFileDialogOnTextClick;
-        set => SetAndRaise(ShowFileDialogOnTextClickProperty, ref _showFileDialogOnTextClick, value);
-    }
-
-    public string? Text
-    {
-        get => _text;
-        set => SetAndRaise(TextProperty, ref _text, value);
     }
 
     public TextAlignment TextAlignment
@@ -194,59 +148,57 @@ public class FileSelectControl : TemplatedControl
         set => SetValue(VerticalContentAlignmentProperty, value);
     }
 
+    public bool AllowClear
+    {
+        get => _allowClear;
+        set => SetAndRaise(AllowClearProperty, ref _allowClear, value);
+    }
+
+    public bool ShowFileDialogOnTextClick
+    {
+        get => _showFileDialogOnTextClick;
+        set => SetAndRaise(ShowFileDialogOnTextClickProperty, ref _showFileDialogOnTextClick, value);
+    }
+
+    public string? DefaultExtension
+    {
+        get => GetValue(DefaultExtensionProperty);
+        set => SetValue(DefaultExtensionProperty, value);
+    }
+
+    public string? DialogFilter
+    {
+        get => GetValue(DialogFilterProperty);
+        set => SetValue(DialogFilterProperty, value);
+    }
+
+    public string? DialogTitle
+    {
+        get => GetValue(DialogTitleProperty);
+        set => SetValue(DialogTitleProperty, value);
+    }
+
+    public string? FileName
+    {
+        get => GetValue(FileNameProperty);
+        set => SetValue(FileNameProperty, value);
+    }
+
+    public string? PlaceholderText
+    {
+        get => GetValue(PlaceholderTextProperty);
+        set => SetValue(PlaceholderTextProperty, value);
+    }
+
+    public string? Text
+    {
+        get => _text;
+        set => SetAndRaise(TextProperty, ref _text, value);
+    }
+
     #endregion
 
     #region Events
-
-    private void ClearButtonOnClick(object? sender, RoutedEventArgs e)
-    {
-        FileName = null;
-    }
-
-    private async Task FileNameEditOnPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (ShowFileDialogOnTextClick)
-        {
-            e.Handled = true;
-            await ShowFileDialogExecute(sender, e);
-        }
-    }
-
-    private bool _dialogShowing;
-
-    private async Task ShowFileDialogExecute(object? sender, RoutedEventArgs routedEventArgs)
-    {
-        if (!_dialogShowing)
-        {
-            _dialogShowing = true;
-            try
-            {
-                await Dispatcher.UIThread.InvokeAsync(async () =>
-                {
-                    var filename = DialogType switch
-                    {
-                        FileDialogTypeEnum.FileOpen => await FileDialogExtensions.OpenFileDialog(DialogTitle ?? "Open File",
-                            DialogFilter),
-                        FileDialogTypeEnum.FileOpenImage => await FileDialogExtensions.OpenFileImageDialog(
-                            DialogTitle ?? "Open Image File", DialogFilter),
-                        FileDialogTypeEnum.FileSave => await FileDialogExtensions.SaveFileDialog(DialogTitle ?? "Save File",
-                            DefaultExtension, null, true, DialogFilter),
-                        _ => throw new ArgumentOutOfRangeException(nameof(DialogType))
-                    };
-
-                    if (!string.IsNullOrEmpty(filename))
-                    {
-                        FileName = filename.Replace("%20", " ");
-                    }
-                });
-            }
-            finally
-            {
-                _dialogShowing = false;
-            }
-        }
-        
-    }
 
     public event EventHandler<TextChangedEventArgs> TextChanged
     {
@@ -256,7 +208,7 @@ public class FileSelectControl : TemplatedControl
 
     #endregion
 
-    #region Protected members
+    #region Protected methods
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -293,7 +245,21 @@ public class FileSelectControl : TemplatedControl
 
     #endregion
 
-    #region Private members
+    #region Private methods
+
+    private void ClearButtonOnClick(object? sender, RoutedEventArgs e)
+    {
+        FileName = null;
+    }
+
+    private async Task FileNameEditOnPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (ShowFileDialogOnTextClick)
+        {
+            e.Handled = true;
+            await ShowFileDialogExecute(sender, e);
+        }
+    }
 
     private void SetDisplayText()
     {
@@ -313,6 +279,39 @@ public class FileSelectControl : TemplatedControl
         }
 
         Dispatcher.UIThread.Post(() => RaiseEvent(new TextChangedEventArgs(TextChangedEvent)));
+    }
+
+    private async Task ShowFileDialogExecute(object? sender, RoutedEventArgs routedEventArgs)
+    {
+        if (!_dialogShowing)
+        {
+            _dialogShowing = true;
+            try
+            {
+                await Dispatcher.UIThread.InvokeAsync(async () =>
+                {
+                    var filename = DialogType switch
+                    {
+                        FileDialogTypeEnum.FileOpen => await FileDialogExtensions.OpenFileDialog(
+                            DialogTitle ?? "Open File", DialogFilter),
+                        FileDialogTypeEnum.FileOpenImage => await FileDialogExtensions.OpenFileImageDialog(
+                            DialogTitle ?? "Open Image File", DialogFilter),
+                        FileDialogTypeEnum.FileSave => await FileDialogExtensions.SaveFileDialog(
+                            DialogTitle ?? "Save File", DefaultExtension, null, true, DialogFilter),
+                        _ => throw new ArgumentOutOfRangeException(nameof(DialogType))
+                    };
+
+                    if (!string.IsNullOrEmpty(filename))
+                    {
+                        FileName = filename.Replace("%20", " ");
+                    }
+                });
+            }
+            finally
+            {
+                _dialogShowing = false;
+            }
+        }
     }
 
     #endregion

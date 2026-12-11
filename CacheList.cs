@@ -1,6 +1,6 @@
 ﻿// CacheList.cs
 // Andrew Baylis
-// Created: 09/07/2026
+// 09 07 2026
 
 using System.Collections;
 
@@ -8,7 +8,11 @@ namespace AJBAvalonia;
 
 public class CacheList<T> : IReadOnlyCollection<T>
 {
+    #region Private fields
+
     private HashSet<T> _items;
+
+    #endregion
 
     public CacheList(int capacity)
     {
@@ -23,7 +27,32 @@ public class CacheList<T> : IReadOnlyCollection<T>
     {
         _items = new HashSet<T>(items);
     }
-    
+
+    #region Public Properties
+
+    public bool IsReadOnly => false;
+
+    public int Count => _items.Count;
+
+    #endregion
+
+    #region Public methods
+
+    public void Add(T item)
+    {
+        _items.Add(item);
+    }
+
+    public void Clear()
+    {
+        _items.Clear();
+    }
+
+    public bool Contains(T item)
+    {
+        return _items.Contains(item);
+    }
+
     public void InitialiseCache(IEnumerable<T> items)
     {
         if (items is ICollection c)
@@ -41,37 +70,28 @@ public class CacheList<T> : IReadOnlyCollection<T>
         }
     }
 
-    public IEnumerator<T> GetEnumerator()
+    public bool Remove(T item)
     {
-        return _items.GetEnumerator();
+        return _items.Remove(item);
     }
+
+    #endregion
+
+    #region IEnumerable interface
 
     IEnumerator IEnumerable.GetEnumerator()
     {
         return ((IEnumerable)_items).GetEnumerator();
     }
 
-    public void Add(T item)
+    #endregion
+
+    #region IEnumerable<T> interface
+
+    public IEnumerator<T> GetEnumerator()
     {
-        _items.Add(item);
+        return _items.GetEnumerator();
     }
 
-    public void Clear()
-    {
-        _items.Clear();
-    }
-
-    public bool Contains(T item)
-    {
-        return _items.Contains(item);
-    }
-
-    public bool Remove(T item)
-    {
-        return _items.Remove(item);
-    }
-
-    public int Count => _items.Count;
-
-    public bool IsReadOnly => false;
+    #endregion
 }

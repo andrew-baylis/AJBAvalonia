@@ -1,6 +1,6 @@
 // Indicator.cs
 // Andrew Baylis
-// Created: 17/05/2026
+// 17 05 2026
 
 using Avalonia;
 using Avalonia.Controls;
@@ -31,6 +31,8 @@ public enum IndicatorColorEnum
 
 public class Indicator : TemplatedControl
 {
+    #region Static Fields
+
     public static readonly DirectProperty<Indicator, double> BorderWidthProperty =
         AvaloniaProperty.RegisterDirect<Indicator, double>(nameof(BorderWidth), o => o.BorderWidth,
             (o, v) => o.BorderWidth = v);
@@ -51,20 +53,22 @@ public class Indicator : TemplatedControl
         AvaloniaProperty.RegisterDirect<Indicator, IndicatorShapeEnum>(nameof(IndicatorShape), o => o.IndicatorShape,
             (o, v) => o.IndicatorShape = v);
 
+    public static readonly StyledProperty<bool> IsSelectedProperty =
+        AvaloniaProperty.Register<Indicator, bool>(nameof(IsSelected));
+
     public static readonly StyledProperty<IBrush?> SelectedBorderBrushProperty =
         AvaloniaProperty.Register<Indicator, IBrush?>(nameof(SelectedBorderBrush));
 
     public static readonly StyledProperty<IBrush?> SelectedBrushProperty =
         AvaloniaProperty.Register<Indicator, IBrush?>(nameof(SelectedBrush));
 
-    public static readonly StyledProperty<bool> IsSelectedProperty =
-        AvaloniaProperty.Register<Indicator, bool>(nameof(IsSelected));
-
     public static readonly StyledProperty<IBrush?> UnselectedBorderBrushProperty =
         AvaloniaProperty.Register<Indicator, IBrush?>(nameof(UnselectedBorderBrush));
 
     public static readonly StyledProperty<IBrush?> UnselectedBrushProperty =
         AvaloniaProperty.Register<Indicator, IBrush?>(nameof(UnselectedBrush));
+
+    #endregion
 
     #region Private fields
 
@@ -84,7 +88,49 @@ public class Indicator : TemplatedControl
 
     #endregion
 
-    #region Public properties
+    #region Public Properties
+
+    public IBrush? SelectedBorderBrush
+    {
+        get => GetValue(SelectedBorderBrushProperty);
+        set => SetValue(SelectedBorderBrushProperty, value);
+    }
+
+    public IBrush? SelectedBrush
+    {
+        get => GetValue(SelectedBrushProperty);
+        set => SetValue(SelectedBrushProperty, value);
+    }
+
+    public IBrush? UnselectedBorderBrush
+    {
+        get => GetValue(UnselectedBorderBrushProperty);
+        set => SetValue(UnselectedBorderBrushProperty, value);
+    }
+
+    public IBrush? UnselectedBrush
+    {
+        get => GetValue(UnselectedBrushProperty);
+        set => SetValue(UnselectedBrushProperty, value);
+    }
+
+    public IndicatorColorEnum IndicatorColor
+    {
+        get => _indicatorColor;
+        set => SetAndRaise(IndicatorColorProperty, ref _indicatorColor, value);
+    }
+
+    public IndicatorShapeEnum IndicatorShape
+    {
+        get => _indicatorShape;
+        set => SetAndRaise(IndicatorShapeProperty, ref _indicatorShape, value);
+    }
+
+    public bool IsSelected
+    {
+        get => GetValue(IsSelectedProperty);
+        set => SetValue(IsSelectedProperty, value);
+    }
 
     public double BorderWidth
     {
@@ -119,51 +165,9 @@ public class Indicator : TemplatedControl
         set => SetAndRaise(CornerRadiusYProperty, ref _cornerRadiusY, value);
     }
 
-    public IndicatorColorEnum IndicatorColor
-    {
-        get => _indicatorColor;
-        set => SetAndRaise(IndicatorColorProperty, ref _indicatorColor, value);
-    }
-
-    public IndicatorShapeEnum IndicatorShape
-    {
-        get => _indicatorShape;
-        set => SetAndRaise(IndicatorShapeProperty, ref _indicatorShape, value);
-    }
-
-    public bool IsSelected
-    {
-        get => GetValue(IsSelectedProperty);
-        set => SetValue(IsSelectedProperty, value);
-    }
-
-    public IBrush? SelectedBorderBrush
-    {
-        get => GetValue(SelectedBorderBrushProperty);
-        set => SetValue(SelectedBorderBrushProperty, value);
-    }
-
-    public IBrush? SelectedBrush
-    {
-        get => GetValue(SelectedBrushProperty);
-        set => SetValue(SelectedBrushProperty, value);
-    }
-
-    public IBrush? UnselectedBorderBrush
-    {
-        get => GetValue(UnselectedBorderBrushProperty);
-        set => SetValue(UnselectedBorderBrushProperty, value);
-    }
-
-    public IBrush? UnselectedBrush
-    {
-        get => GetValue(UnselectedBrushProperty);
-        set => SetValue(UnselectedBrushProperty, value);
-    }
-
     #endregion
 
-    #region Protected members
+    #region Protected methods
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -196,7 +200,7 @@ public class Indicator : TemplatedControl
 
     #endregion
 
-    #region Private members
+    #region Private methods
 
     private IBrush? MakeBorderBrush()
     {
@@ -204,22 +208,22 @@ public class Indicator : TemplatedControl
         {
             case IndicatorColorEnum.Red:
                 return new SolidColorBrush(Colors.DarkRed);
-                
+
             case IndicatorColorEnum.Green:
                 return new SolidColorBrush(Colors.DarkGreen);
 
             case IndicatorColorEnum.Blue:
                 return new SolidColorBrush(Colors.DarkBlue);
-                
+
             case IndicatorColorEnum.Yellow:
                 return new SolidColorBrush(Color.Parse("#FF808000"));
 
             case IndicatorColorEnum.Orange:
                 return new SolidColorBrush(Colors.DarkOrange);
-                
+
             case IndicatorColorEnum.Purple:
                 return new SolidColorBrush(Color.Parse("#FF400040"));
-                
+
             case IndicatorColorEnum.Custom:
             default:
                 return SelectedBorderBrush;

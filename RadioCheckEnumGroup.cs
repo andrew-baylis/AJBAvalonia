@@ -1,6 +1,6 @@
 ﻿// RadioCheckEnumGroup.cs
 // Andrew Baylis
-// Created: 03/06/2026
+// 02 05 2026
 
 #region using
 
@@ -18,7 +18,7 @@ namespace AJBAvalonia;
 
 public class RadioCheckEnumGroup : Panel
 {
-    #region Static Public
+    #region Static Fields
 
     public static readonly StyledProperty<Thickness?> ButtonMarginProperty =
         AvaloniaProperty.Register<RadioCheckEnumGroup, Thickness?>(nameof(ButtonMargin));
@@ -41,9 +41,7 @@ public class RadioCheckEnumGroup : Panel
 
     public static readonly DirectProperty<RadioCheckEnumGroup, object?> SelectedEnumValueProperty =
         AvaloniaProperty.RegisterDirect<RadioCheckEnumGroup, object?>(nameof(SelectedEnumValue),
-            o => o.SelectedEnumValue,
-            (o, v) => o.SelectedEnumValue = v,
-            defaultBindingMode: BindingMode.TwoWay);
+            o => o.SelectedEnumValue, (o, v) => o.SelectedEnumValue = v, defaultBindingMode: BindingMode.TwoWay);
 
     #endregion
 
@@ -68,18 +66,18 @@ public class RadioCheckEnumGroup : Panel
         AffectsMeasure<RadioCheckEnumGroup>(RowsProperty, ColumnsProperty, FirstColumnProperty);
     }
 
-    #region Public properties
+    #region Public Properties
+
+    public GroupOrientation Orientation
+    {
+        get => GetValue(OrientationProperty);
+        set => SetValue(OrientationProperty, value);
+    }
 
     public Thickness? ButtonMargin
     {
         get => GetValue(ButtonMarginProperty);
         set => SetValue(ButtonMarginProperty, value);
-    }
-
-    public int Columns
-    {
-        get => GetValue(ColumnsProperty);
-        set => SetValue(ColumnsProperty, value);
     }
 
     public Type? EnumType
@@ -88,16 +86,16 @@ public class RadioCheckEnumGroup : Panel
         set => SetAndRaise(EnumTypeProperty, ref field, value);
     }
 
+    public int Columns
+    {
+        get => GetValue(ColumnsProperty);
+        set => SetValue(ColumnsProperty, value);
+    }
+
     public int FirstColumn
     {
         get => GetValue(FirstColumnProperty);
         set => SetValue(FirstColumnProperty, value);
-    }
-
-    public GroupOrientation Orientation
-    {
-        get => GetValue(OrientationProperty);
-        set => SetValue(OrientationProperty, value);
     }
 
     public int Rows
@@ -124,83 +122,11 @@ public class RadioCheckEnumGroup : Panel
 
     #region Events
 
-    private void CbOnIsCheckedChanged(object? sender, RoutedEventArgs e)
-    {
-        _inClickEvent = true;
-        try
-        {
-            if (sender is CheckBox checkBox)
-            {
-                var isChecked = checkBox.IsChecked == true;
-                var tag = 0;
-                var isMultiple = false;
-                if (_lookupControls.TryGetValue(checkBox, out var valueTuple))
-                {
-                    tag = valueTuple.v;
-                    isMultiple = valueTuple.multiple;
-                }
-
-                if (isChecked)
-                {
-                    if (isMultiple)
-                    {
-                        //set IsChecked for all others who fit in this tag
-                        foreach (var childKeyPair in _lookupControls)
-                        {
-                            if (childKeyPair.Key != checkBox && (childKeyPair.Value.v & tag) == childKeyPair.Value.v)
-                            {
-                                childKeyPair.Key.IsChecked = true;
-                            }
-                        }
-                    }
-                }
-                else
-                {
-                    //uncheck all those that fit
-                    foreach (var item in _lookupControls)
-                    {
-                        if (item.Key != checkBox && (item.Value.v & tag) > 0)
-                        {
-                            item.Key.IsChecked = false;
-                        }
-                    }
-                }
-
-                //determine tag for all single items
-                var singleValue = _lookupControls.Where(item => item.Key.IsChecked == true && !item.Value.multiple)
-                    .Aggregate(0, (current, item) => current | item.Value.v);
-
-                //now check if other multiples need to be set
-                foreach (var lookupControl in _lookupControls)
-                {
-                    if (lookupControl.Key != checkBox && lookupControl.Value.multiple &&
-                        (singleValue & lookupControl.Value.v) == lookupControl.Value.v)
-                    {
-                        lookupControl.Key.IsChecked = true;
-                    }
-                }
-            }
-
-            RaisePropertyChanged(SelectedEnumValueProperty, null, null);
-        }
-        finally
-        {
-            _inClickEvent = false;
-            SelectionChanged?.Invoke(this, EventArgs.Empty);
-        }
-    }
-
-    private void rbOnClick(object? sender, RoutedEventArgs e)
-    {
-        RaisePropertyChanged(SelectedEnumValueProperty, null, null);
-        SelectionChanged?.Invoke(this, EventArgs.Empty);
-    }
-
     public event EventHandler? SelectionChanged;
 
     #endregion
 
-    #region Public members
+    #region Public methods
 
     public T? GetSelectedValueAsEnum<T>() where T : Enum
     {
@@ -217,7 +143,7 @@ public class RadioCheckEnumGroup : Panel
 
     #endregion
 
-    #region Protected members
+    #region Protected methods
 
     protected override Size ArrangeOverride(Size finalSize)
     {
@@ -306,7 +232,73 @@ public class RadioCheckEnumGroup : Panel
 
     #endregion
 
-    #region Private members
+    #region Private methods
+
+    private void CbOnIsCheckedChanged(object? sender, RoutedEventArgs e)
+    {
+        _inClickEvent = true;
+        try
+        {
+            if (sender is CheckBox checkBox)
+            {
+                var isChecked = checkBox.IsChecked == true;
+                var tag = 0;
+                var isMultiple = false;
+                if (_lookupControls.TryGetValue(checkBox, out var valueTuple))
+                {
+                    tag = valueTuple.v;
+                    isMultiple = valueTuple.multiple;
+                }
+
+                if (isChecked)
+                {
+                    if (isMultiple)
+                    {
+                        //set IsChecked for all others who fit in this tag
+                        foreach (var childKeyPair in _lookupControls)
+                        {
+                            if (childKeyPair.Key != checkBox && (childKeyPair.Value.v & tag) == childKeyPair.Value.v)
+                            {
+                                childKeyPair.Key.IsChecked = true;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    //uncheck all those that fit
+                    foreach (var item in _lookupControls)
+                    {
+                        if (item.Key != checkBox && (item.Value.v & tag) > 0)
+                        {
+                            item.Key.IsChecked = false;
+                        }
+                    }
+                }
+
+                //determine tag for all single items
+                var singleValue = _lookupControls.Where(item => item.Key.IsChecked == true && !item.Value.multiple)
+                    .Aggregate(0, (current, item) => current | item.Value.v);
+
+                //now check if other multiples need to be set
+                foreach (var lookupControl in _lookupControls)
+                {
+                    if (lookupControl.Key != checkBox && lookupControl.Value.multiple &&
+                        (singleValue & lookupControl.Value.v) == lookupControl.Value.v)
+                    {
+                        lookupControl.Key.IsChecked = true;
+                    }
+                }
+            }
+
+            RaisePropertyChanged(SelectedEnumValueProperty, null, null);
+        }
+        finally
+        {
+            _inClickEvent = false;
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     private static int CountBits(int v)
     {
@@ -511,6 +503,12 @@ public class RadioCheckEnumGroup : Panel
                 _columns++;
             }
         }
+    }
+
+    private void rbOnClick(object? sender, RoutedEventArgs e)
+    {
+        RaisePropertyChanged(SelectedEnumValueProperty, null, null);
+        SelectionChanged?.Invoke(this, EventArgs.Empty);
     }
 
     #endregion

@@ -1,9 +1,10 @@
 // TextBoxEx.cs
-//  Andrew Baylis
-//  Created: 10/06/2024
+// Andrew Baylis
+// 02 05 2026
 
 #region using
 
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -11,7 +12,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
-using System.ComponentModel;
 
 #endregion
 
@@ -22,23 +22,29 @@ namespace AJBAvalonia;
 /// </summary>
 public class TextBoxEx : TextBox
 {
-    #region Avalonia Properties
+    #region Static Fields
 
-    public static readonly StyledProperty<bool> AllowClearProperty = AvaloniaProperty.Register<TextBoxEx, bool>(nameof(AllowClear));
+    public static readonly StyledProperty<bool> AllowClearProperty =
+        AvaloniaProperty.Register<TextBoxEx, bool>(nameof(AllowClear));
 
-    public static readonly StyledProperty<Thickness> InnerLeftPaddingProperty = AvaloniaProperty.Register<TextBoxEx, Thickness>(nameof(InnerLeftPadding));
+    public static readonly StyledProperty<Thickness> InnerLeftPaddingProperty =
+        AvaloniaProperty.Register<TextBoxEx, Thickness>(nameof(InnerLeftPadding));
 
-    public static readonly StyledProperty<bool> SelectAllOnGetFocusProperty = AvaloniaProperty.Register<TextBoxEx, bool>(nameof(SelectAllOnGetFocus));
+    public static readonly StyledProperty<bool> SelectAllOnGetFocusProperty =
+        AvaloniaProperty.Register<TextBoxEx, bool>(nameof(SelectAllOnGetFocus));
 
-    public static readonly StyledProperty<bool> ShowPasswordProperty = AvaloniaProperty.Register<TextBoxEx, bool>(nameof(ShowPassword));
+    public static readonly StyledProperty<bool> ShowPasswordProperty =
+        AvaloniaProperty.Register<TextBoxEx, bool>(nameof(ShowPassword));
 
-    public static readonly StyledProperty<Thickness> SuffixPaddingProperty = AvaloniaProperty.Register<TextBoxEx, Thickness>(nameof(SuffixPadding));
+    public static readonly StyledProperty<Thickness> SuffixPaddingProperty =
+        AvaloniaProperty.Register<TextBoxEx, Thickness>(nameof(SuffixPadding));
 
-    public static readonly StyledProperty<string?> SuffixProperty = AvaloniaProperty.Register<TextBoxEx, string?>(nameof(Suffix));
+    public static readonly StyledProperty<string?> SuffixProperty =
+        AvaloniaProperty.Register<TextBoxEx, string?>(nameof(Suffix));
 
     #endregion
 
-    #region Fields
+    #region Private fields
 
     private bool _focusByPointer;
 
@@ -54,16 +60,7 @@ public class TextBoxEx : TextBox
         PointerReleased += OnPointerReleased;
     }
 
-    #region Properties
-
-    /// <summary>
-    ///     Gets or sets a value indicating whether the clear button is enabled.
-    /// </summary>
-    public bool AllowClear
-    {
-        get => GetValue(AllowClearProperty);
-        set => SetValue(AllowClearProperty, value);
-    }
+    #region Public Properties
 
     /// <summary>
     ///     Gets or sets inner left padding to shift content.
@@ -72,6 +69,24 @@ public class TextBoxEx : TextBox
     {
         get => GetValue(InnerLeftPaddingProperty);
         set => SetValue(InnerLeftPaddingProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets padding applied to the suffix content.
+    /// </summary>
+    public Thickness SuffixPadding
+    {
+        get => GetValue(SuffixPaddingProperty);
+        set => SetValue(SuffixPaddingProperty, value);
+    }
+
+    /// <summary>
+    ///     Gets or sets a value indicating whether the clear button is enabled.
+    /// </summary>
+    public bool AllowClear
+    {
+        get => GetValue(AllowClearProperty);
+        set => SetValue(AllowClearProperty, value);
     }
 
     /// <summary>
@@ -101,14 +116,9 @@ public class TextBoxEx : TextBox
         set => SetValue(SuffixProperty, value);
     }
 
-    /// <summary>
-    ///     Gets or sets padding applied to the suffix content.
-    /// </summary>
-    public Thickness SuffixPadding
-    {
-        get => GetValue(SuffixPaddingProperty);
-        set => SetValue(SuffixPaddingProperty, value);
-    }
+    #endregion
+
+    #region Protected Properties
 
     /// <summary>
     ///     Gets the style key used for theming.
@@ -126,7 +136,7 @@ public class TextBoxEx : TextBox
 
     #endregion
 
-    #region Public Methods
+    #region Public methods
 
     public T? GetTextAsValue<T>()
     {
@@ -173,7 +183,7 @@ public class TextBoxEx : TextBox
 
     #endregion
 
-    #region Protected Methods
+    #region Protected methods
 
     /// <summary>
     ///     Applies the template and wires up clear button click handler.
@@ -305,7 +315,7 @@ public class TextBoxEx : TextBox
 
     #endregion
 
-    #region Private Methods
+    #region Private methods
 
     private void BtnOnClick(object? sender, RoutedEventArgs e)
     {
@@ -326,7 +336,8 @@ public class TextBoxEx : TextBox
     private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
         var point = e.GetCurrentPoint(sender as Control);
-        if (point.Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonReleased && _focusByPointer && SelectAllOnGetFocus)
+        if (point.Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonReleased && _focusByPointer &&
+            SelectAllOnGetFocus)
         {
             SelectAll();
             _focusByPointer = false;
